@@ -63,5 +63,5 @@ CGO_ENABLED=1 go build -tags "production gtk3" -trimpath -ldflags="-s -w" -o bui
 
 ```bash
 gofmt -l .
-go test -v ./...
+go test -v -tags "gtk3" ./...
 ```

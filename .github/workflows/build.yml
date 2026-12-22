@@ -103,7 +103,9 @@ jobs:
           fi
 
       - name: Run Go unit tests
-        run: go test -v ./...
+        env:
+          CGO_ENABLED: "1"
+        run: go test -v -tags "gtk3" ./...
 
       - name: Build HomeTV binary (${{ matrix.arch }})
         env:
