@@ -1,0 +1,50 @@
+# HomeTV Wails v3 Project & Dev Configuration
+version: '3'
+
+info:
+  companyName: "HomeTV"
+  productName: "HomeTV"
+  productIdentifier: "org.hometv.launcher"
+  description: "Liquid Glass Smart TV Launcher for Linux"
+  copyright: "(c) 2026, HomeTV"
+  comments: "Remote-controlled Smart TV launcher for Linux"
+  version: "1.0.0"
+
+dev_mode:
+  root_path: .
+  log_level: warn
+  debounce: 800
+  ignore:
+    dir:
+      - .git
+      - build
+      - frontend/node_modules
+      - frontend/dist
+      - frontend/bindings
+      - docs
+      - scripts
+    file:
+      - .DS_Store
+      - .gitignore
+      - "*_test.go"
+    watched_extension:
+      - "*.go"
+    git_ignore: true
+  executes:
+    - cmd: wails3 generate bindings -ts
+      type: blocking
+    - cmd: npm run build
+      dir: frontend
+      type: blocking
+    - cmd: go build -o build/bin/hometv .
+      type: blocking
+    - cmd: npm run dev
+      dir: frontend
+      type: background
+      readiness:
+        http: "http://127.0.0.1:9245/"
+        timeout: "30s"
+        interval: "200ms"
+    - cmd: ./build/bin/hometv
+      type: primary
+      exit_policy: shutdown

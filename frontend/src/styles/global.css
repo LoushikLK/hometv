@@ -1,0 +1,172 @@
+/* HomeTV — Global Design Tokens, Typography & Responsive TV Safe Areas */
+
+:root {
+  /* Backgrounds */
+  --bg-primary: #080A10;
+  --bg-secondary: #10131D;
+  --bg-elevated: #171B27;
+  --bg-deep: #05060A;
+
+  /* Glass Surfaces */
+  --glass-primary: rgba(255, 255, 255, 0.10);
+  --glass-secondary: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.20);
+  --glass-border-subtle: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+
+  /* Typography */
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.48);
+
+  /* Accent */
+  --accent-primary: #78AFFF;
+  --accent-glow: rgba(90, 150, 255, 0.25);
+  --accent-focus-ring: rgba(120, 175, 255, 0.48);
+
+  /* Status Colors */
+  --status-ok: #5CE0A0;
+  --status-warn: #F7C96E;
+  --status-error: #FF7A7A;
+
+  /* Animation Timings */
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-focus: 180ms;
+  --dur-press: 140ms;
+  --dur-dialog: 250ms;
+  --dur-page: 220ms;
+  --dur-launch: 280ms;
+
+  /* TV Safe Area & Layout Scale (1920x1080 baseline) */
+  --safe-x: clamp(28px, 3.75vw, 96px);
+  --safe-y: clamp(18px, 2.6vh, 48px);
+  --nav-height: clamp(56px, 6.2vh, 84px);
+
+  /* Type Scale (1920x1080 targets: 48-64, 28-36, 20-24, 18-22, 14-18) */
+  --fs-hero: clamp(32px, 2.9vw, 64px);
+  --fs-section: clamp(20px, 1.65vw, 36px);
+  --fs-title: clamp(16px, 1.15vw, 24px);
+  --fs-body: clamp(15px, 1.02vw, 22px);
+  --fs-label: clamp(13px, 0.85vw, 18px);
+  --fs-micro: clamp(12px, 0.75vw, 16px);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Hide scrollbars cleanly while preserving programmatic scrollIntoView */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse 120% 80% at 50% -10%, #151C2E 0%, var(--bg-primary) 55%, var(--bg-deep) 100%);
+}
+
+/* Subtle ambient depth layer */
+.ambient-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(90, 150, 255, 0.11) 0%, transparent 45%),
+    radial-gradient(circle at 82% 16%, rgba(120, 175, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(23, 27, 39, 0.65) 0%, transparent 55%);
+  transition: opacity 400ms var(--ease-liquid);
+}
+
+.main-viewport {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: calc(var(--safe-y) + var(--nav-height) + 18px) var(--safe-x) var(--safe-y);
+  scroll-behavior: smooth;
+  outline: none;
+}
+
+.view-transition-enter {
+  animation: viewFadeIn var(--dur-page) var(--ease-liquid) forwards;
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion & low-effects overrides */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body.low-effects .ambient-bg {
+  background: none;
+}
+
+body.low-effects *,
+body.low-effects *::before,
+body.low-effects *::after {
+  transition-duration: 80ms !important;
+}

@@ -1,0 +1,297 @@
+/* HomeTV — Dialogs, Overlays, Settings Split-Pane & Toasts */
+
+/* Dialog / Modal Overlay Layer */
+.dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--safe-y) var(--safe-x);
+  background: rgba(5, 6, 10, 0.62);
+}
+
+.dialog-layer.open {
+  display: flex;
+  animation: overlayFade var(--dur-dialog) var(--ease-liquid) forwards;
+}
+
+@keyframes overlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dialog-panel {
+  width: min(640px, 92vw);
+  max-height: 84vh;
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  animation: dialogPop var(--dur-dialog) var(--ease-liquid) forwards;
+}
+
+.dialog-panel.wide {
+  width: min(820px, 94vw);
+}
+
+@keyframes dialogPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-title {
+  font-size: var(--fs-section);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dialog-subtitle {
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dialog-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.dialog-list-item-title {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dialog-list-item-sub {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+}
+
+/* Launching Spinner */
+.launch-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accent-primary);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Settings Split-Pane Layout (DESIGN.md Section 8) */
+.settings-layout {
+  display: grid;
+  grid-template-columns: clamp(230px, 22vw, 320px) 1fr;
+  gap: 24px;
+  height: calc(100vh - var(--safe-y) * 2 - var(--nav-height) - 36px);
+  min-height: 460px;
+}
+
+.settings-sidebar {
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.settings-cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  text-align: left;
+  transition:
+    transform var(--dur-focus) var(--ease-liquid),
+    background var(--dur-focus) var(--ease-liquid),
+    border-color var(--dur-focus) var(--ease-liquid),
+    color var(--dur-focus) var(--ease-liquid);
+}
+
+.settings-cat-btn.active {
+  background: rgba(120, 175, 255, 0.16);
+  color: var(--text-primary);
+  border-color: rgba(120, 175, 255, 0.36);
+}
+
+.settings-content {
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settings-panel-header h2 {
+  font-size: var(--fs-section);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.settings-panel-header p {
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.setting-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.setting-row-title {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.setting-row-desc {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+}
+
+.setting-value-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.setting-value-pill.on {
+  background: rgba(120, 175, 255, 0.22);
+  border-color: rgba(120, 175, 255, 0.45);
+  color: #FFFFFF;
+}
+
+/* Volume Bar */
+.volume-bar-track {
+  width: 180px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.volume-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), #A8CBFF);
+  border-radius: var(--radius-pill);
+  transition: width 150ms var(--ease-liquid);
+}
+
+/* Toast Layer */
+.toast-layer {
+  position: fixed;
+  bottom: var(--safe-y);
+  right: var(--safe-x);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast-item {
+  min-width: 260px;
+  max-width: 440px;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+  animation: dialogPop 200ms var(--ease-liquid) forwards;
+}
+
+.toast-item.error {
+  border-color: rgba(255, 122, 122, 0.45);
+}
+
+.toast-item.success {
+  border-color: rgba(92, 224, 160, 0.45);
+}
+
+/* Category View Grid */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 18vw, 300px), 1fr));
+  gap: 20px;
+  padding: 8px 4px 32px;
+}

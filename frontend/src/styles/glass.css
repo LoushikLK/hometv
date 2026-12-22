@@ -1,0 +1,122 @@
+/* HomeTV — Liquid Glass Surface System
+ * Selective backdrop-filter on floating chrome (nav, dialogs, settings panels, overlays).
+ * Cards use lighter glass surfaces without backdrop-filter for 4GB RAM / HDD performance.
+ */
+
+/* Primary blurred glass for floating bars, dialogs, and overlays */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.glass-surface-strong {
+  background: linear-gradient(
+    155deg,
+    rgba(28, 34, 50, 0.84) 0%,
+    rgba(16, 19, 29, 0.90) 100%
+  );
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+/* Lighter card glass (no backdrop-filter to preserve GPU/CPU on 4GB hardware) */
+.glass-card {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid var(--glass-border-subtle);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 8px 24px rgba(0, 0, 0, 0.26);
+  transition:
+    transform var(--dur-focus) var(--ease-liquid),
+    border-color var(--dur-focus) var(--ease-liquid),
+    background var(--dur-focus) var(--ease-liquid),
+    box-shadow var(--dur-focus) var(--ease-liquid);
+}
+
+.glass-pill {
+  background: var(--glass-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  border-radius: var(--radius-pill);
+  transition:
+    transform var(--dur-focus) var(--ease-liquid),
+    background var(--dur-focus) var(--ease-liquid),
+    border-color var(--dur-focus) var(--ease-liquid),
+    box-shadow var(--dur-focus) var(--ease-liquid);
+}
+
+/* Fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: rgba(20, 24, 36, 0.92);
+  }
+  .glass-surface-strong {
+    background: rgba(16, 19, 29, 0.96);
+  }
+}
+
+/* Low-effects mode (4GB RAM / integrated GPU optimization) */
+body.low-effects .glass-surface,
+body.low-effects .glass-surface-strong {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(18, 22, 34, 0.94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.low-effects .glass-card {
+  background: rgba(25, 30, 44, 0.88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Universal Remote Focus State (DESIGN.md Section 5) */
+[data-focusable="true"]:focus {
+  outline: none;
+}
+
+.focused {
+  transform: scale(1.045);
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(120, 175, 255, 0.14) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 0 0 2px var(--accent-focus-ring),
+    0 14px 34px rgba(0, 0, 0, 0.36),
+    0 0 28px var(--accent-glow) !important;
+  z-index: 5;
+}
+
+.focused-subtle {
+  transform: scale(1.025);
+  border-color: rgba(255, 255, 255, 0.62) !important;
+  box-shadow:
+    0 0 0 2px var(--accent-focus-ring),
+    0 10px 26px rgba(0, 0, 0, 0.32) !important;
+  z-index: 5;
+}
+
+.pressed {
+  transform: scale(0.985) !important;
+  transition-duration: var(--dur-press) !important;
+}
