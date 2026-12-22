@@ -4,11 +4,9 @@ HomeTV is distributed via **GitHub Releases** as raw standalone Linux binaries (
 
 ## 1. Quick Install (3 Commands)
 
-Replace `<OWNER>/<REPO>` with your public GitHub repository (or set `HOMETV_REPO=<OWNER>/<REPO>`).
-
 ```bash
 # 1. Install runtime dependencies, HomeTV binary, launcher, and XSession
-curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
+curl -fsSL https://raw.githubusercontent.com/LoushikLK/hometv/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
 
 # 2. Upgrade to the latest release later
 sudo hometv-ctl upgrade

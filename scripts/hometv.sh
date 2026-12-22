@@ -4,7 +4,7 @@
 # raw standalone binaries from GitHub Releases (no archives, no build toolchain).
 #
 # Quick start on the TV machine:
-#   Install: curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
+#   Install: curl -fsSL https://raw.githubusercontent.com/LoushikLK/hometv/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
 #   Upgrade: sudo hometv-ctl upgrade
 #   Run:     hometv-ctl run
 
@@ -12,9 +12,9 @@ set -euo pipefail
 
 # ---------------------------------------------------------------------------
 # Configurable Defaults (override via environment variables or CLI flags)
-# Replace <OWNER>/<REPO> with your public GitHub repository (e.g. alice/HomeTV).
+# Default GitHub repository (override via HOMETV_REPO env var or --repo flag).
 # ---------------------------------------------------------------------------
-HOMETV_REPO="${HOMETV_REPO:-<OWNER>/<REPO>}"
+HOMETV_REPO="${HOMETV_REPO:-LoushikLK/hometv}"
 HOMETV_RELEASE_TAG="${HOMETV_RELEASE_TAG:-latest}"
 HOMETV_REF="${HOMETV_REF:-main}"
 HOMETV_REF_EXPLICIT=0

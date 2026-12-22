@@ -14,11 +14,9 @@ HomeTV is a full-screen, remote-controlled Smart TV launcher for Linux built wit
 
 ## Quick Install (Linux TV Box)
 
-Replace `<OWNER>/<REPO>` with your public GitHub repository:
-
 ```bash
 # Install
-curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
+curl -fsSL https://raw.githubusercontent.com/LoushikLK/hometv/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
 
 # Upgrade
 sudo hometv-ctl upgrade
