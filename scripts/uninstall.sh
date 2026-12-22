@@ -11,8 +11,11 @@ fi
 
 echo "==> Removing HomeTV binaries and XSession..."
 rm -f /usr/local/bin/hometv
+rm -f /usr/local/bin/hometv.prev
 rm -f /usr/local/bin/hometv-launch
+rm -f /usr/local/bin/hometv-ctl
 rm -f /usr/share/xsessions/hometv.desktop
+rm -rf /var/lib/hometv
 
 if [ -f /etc/lightdm/lightdm.conf.d/50-hometv.conf ]; then
   echo "==> Removing LightDM HomeTV autologin configuration..."

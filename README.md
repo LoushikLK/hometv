@@ -12,6 +12,23 @@ HomeTV is a full-screen, remote-controlled Smart TV launcher for Linux built wit
 - **Kodi & Chromium OTT Integration**: Launch Kodi in `--standalone` mode for local movies/shows, and launch YouTube, Netflix, Prime Video, or Browser in isolated full-screen Chromium kiosk profiles.
 - **Linux System Integration**: Live status for Network (`nmcli` / `net.Interfaces`), Bluetooth (`bluetoothctl` / BlueZ), Audio (`pactl` / `wpctl` / `amixer`), and HID input devices (`/proc/bus/input/devices`).
 
+## Quick Install (Linux TV Box)
+
+Replace `<OWNER>/<REPO>` with your public GitHub repository:
+
+```bash
+# Install
+curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/hometv.sh -o /tmp/hometv.sh && sudo bash /tmp/hometv.sh install
+
+# Upgrade
+sudo hometv-ctl upgrade
+
+# Run
+hometv-ctl run
+```
+
+See [INSTALLATION.md](INSTALLATION.md) for rollback, status, autologin, recovery, and uninstall details.
+
 ## Documentation
 
 - [INSTALLATION.md](INSTALLATION.md) — Linux packages, building, auto-start, recovery, and uninstall.

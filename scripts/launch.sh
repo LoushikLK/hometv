@@ -2,7 +2,7 @@
 # HomeTV Fullscreen Launcher Wrapper
 # Runs HomeTV in a lightweight crash-recovery loop.
 # Exit code 0 (e.g. "Exit to Desktop") stops the loop cleanly.
-# Non-zero exit codes (crashes) restart HomeTV after a short delay.
+# Non-zero exit codes (crashes or SIGTERM=143 from hometv-ctl upgrade/rollback) restart HomeTV after a short delay.
 
 set -u
 
