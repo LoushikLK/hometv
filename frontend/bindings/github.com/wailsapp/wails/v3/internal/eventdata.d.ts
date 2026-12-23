@@ -13,6 +13,7 @@ declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "hometv:app-exited": backend$0.AppExitEvent;
+            "hometv:fileop-progress": backend$0.FileOpProgress;
         }
     }
 }

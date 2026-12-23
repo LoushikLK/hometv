@@ -19,10 +19,41 @@ type PersonalizationSettings struct {
 	ShowPlaceholderRows bool `json:"showPlaceholderRows"`
 }
 
+// SavedSource stores a user-pinned folder or network/media server definition.
+type SavedSource struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"` // "custom", "smb", "nfs", "nas", "jellyfin", "plex"
+	Path     string `json:"path"` // local path or mounted path or server URL
+	Pinned   bool   `json:"pinned"`
+	ReadOnly bool   `json:"readOnly,omitempty"`
+}
+
+// FileManagerSettings controls remote-first file browser defaults.
+type FileManagerSettings struct {
+	ShowHidden       bool   `json:"showHidden"`
+	DefaultSort      string `json:"defaultSort"`      // "name", "date", "size", "type"
+	DefaultSortDir   string `json:"defaultSortDir"`   // "asc", "desc"
+	DefaultViewMode  string `json:"defaultViewMode"`  // "grid", "list"
+	SlideshowSeconds int    `json:"slideshowSeconds"` // 3..30
+}
+
+// IPTVSettings stores user playlist URL, optional XMLTV EPG URL, and pinned favorite channels.
+type IPTVSettings struct {
+	PlaylistURL string   `json:"playlistUrl"`
+	EPGURL      string   `json:"epgUrl"`
+	FavoriteIDs []string `json:"favoriteIds"`
+}
+
 // HomeTVSettings represents persistent user preferences.
 type HomeTVSettings struct {
 	Display         DisplaySettings         `json:"display"`
 	Personalization PersonalizationSettings `json:"personalization"`
+	FileManager     FileManagerSettings     `json:"fileManager"`
+	IPTV            IPTVSettings            `json:"iptv"`
+	Discovery       DiscoverySettings       `json:"discovery"`
+	CustomSources   []SavedSource           `json:"customSources"`
+	ResumePositions map[string]float64      `json:"resumePositions"`
 	RemoteKeyMap    map[string][]string     `json:"remoteKeyMap"`
 }
 
@@ -56,7 +87,22 @@ func DefaultSettings() HomeTVSettings {
 		Personalization: PersonalizationSettings{
 			ShowPlaceholderRows: true,
 		},
-		RemoteKeyMap: map[string][]string{},
+		FileManager: FileManagerSettings{
+			ShowHidden:       false,
+			DefaultSort:      "name",
+			DefaultSortDir:   "asc",
+			DefaultViewMode:  "grid",
+			SlideshowSeconds: 6,
+		},
+		IPTV: IPTVSettings{
+			PlaylistURL: DefaultIPTVPlaylistURL,
+			EPGURL:      DefaultIPTVEPGURL,
+			FavoriteIDs: []string{},
+		},
+		Discovery:       DefaultDiscoverySettings(),
+		CustomSources:   []SavedSource{},
+		ResumePositions: map[string]float64{},
+		RemoteKeyMap:    map[string][]string{},
 	}
 }
 
@@ -70,6 +116,43 @@ func ValidateSettings(s *HomeTVSettings) error {
 	}
 	if s.Display.SafeAreaPercent > 12 {
 		s.Display.SafeAreaPercent = 12
+	}
+	switch s.FileManager.DefaultSort {
+	case "name", "date", "size", "type":
+	default:
+		s.FileManager.DefaultSort = "name"
+	}
+	switch s.FileManager.DefaultSortDir {
+	case "asc", "desc":
+	default:
+		s.FileManager.DefaultSortDir = "asc"
+	}
+	switch s.FileManager.DefaultViewMode {
+	case "grid", "list":
+	default:
+		s.FileManager.DefaultViewMode = "grid"
+	}
+	if s.FileManager.SlideshowSeconds < 2 {
+		s.FileManager.SlideshowSeconds = 6
+	}
+	if s.FileManager.SlideshowSeconds > 60 {
+		s.FileManager.SlideshowSeconds = 60
+	}
+	if s.IPTV.PlaylistURL == "" {
+		s.IPTV.PlaylistURL = DefaultIPTVPlaylistURL
+	}
+	if s.IPTV.EPGURL == "" {
+		s.IPTV.EPGURL = DefaultIPTVEPGURL
+	}
+	if s.IPTV.FavoriteIDs == nil {
+		s.IPTV.FavoriteIDs = []string{}
+	}
+	NormalizeDiscoverySettings(&s.Discovery)
+	if s.CustomSources == nil {
+		s.CustomSources = []SavedSource{}
+	}
+	if s.ResumePositions == nil {
+		s.ResumePositions = map[string]float64{}
 	}
 	if s.RemoteKeyMap == nil {
 		s.RemoteKeyMap = map[string][]string{}

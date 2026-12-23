@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HomeTV</title>
+  <title>HomeTV OS</title>
   <link rel="stylesheet" href="/src/styles/global.css" />
   <link rel="stylesheet" href="/src/styles/glass.css" />
   <link rel="stylesheet" href="/src/styles/home.css" />
   <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/sources.css" />
+  <link rel="stylesheet" href="/src/styles/tv.css" />
+  <link rel="stylesheet" href="/src/styles/discovery.css" />
 </head>
 <body>
   <div id="app" class="app-root" aria-live="polite">
     <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
+    <aside id="sidebar-container" class="sidebar-container" aria-label="Primary Navigation"></aside>
     <header id="top-nav-container" class="top-nav-container"></header>
     <main id="main-viewport" class="main-viewport" tabindex="-1"></main>
+    <div id="player-layer" class="player-layer" aria-hidden="true"></div>
     <div id="dialog-layer" class="dialog-layer" aria-hidden="true"></div>
     <div id="toast-layer" class="toast-layer" aria-live="assertive"></div>
   </div>

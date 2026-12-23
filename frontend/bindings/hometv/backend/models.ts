@@ -198,6 +198,368 @@ export class BluetoothStatus {
 }
 
 /**
+ * Breadcrumb represents one segment in the directory path bar.
+ */
+export class Breadcrumb {
+    "name": string;
+    "path": string;
+
+    /** Creates a new Breadcrumb instance. */
+    constructor($$source: Partial<Breadcrumb> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Breadcrumb instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Breadcrumb {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Breadcrumb($$parsedSource as Partial<Breadcrumb>);
+    }
+}
+
+/**
+ * CacheStatus summarizes local SQLite and image cache usage.
+ */
+export class CacheStatus {
+    "dbPath": string;
+    "imageCacheDir": string;
+    "apiCacheEntries": number;
+    "homepageEntries": number;
+    "mediaEntries": number;
+    "genreEntries": number;
+    "providerEntries": number;
+    "imageEntries": number;
+    "imageCacheBytes": number;
+    "imageMaxBytes": number;
+    "lastSyncAt": number;
+    "offline": boolean;
+    "sync": SyncStatus;
+
+    /** Creates a new CacheStatus instance. */
+    constructor($$source: Partial<CacheStatus> = {}) {
+        if (!("dbPath" in $$source)) {
+            this["dbPath"] = "";
+        }
+        if (!("imageCacheDir" in $$source)) {
+            this["imageCacheDir"] = "";
+        }
+        if (!("apiCacheEntries" in $$source)) {
+            this["apiCacheEntries"] = 0;
+        }
+        if (!("homepageEntries" in $$source)) {
+            this["homepageEntries"] = 0;
+        }
+        if (!("mediaEntries" in $$source)) {
+            this["mediaEntries"] = 0;
+        }
+        if (!("genreEntries" in $$source)) {
+            this["genreEntries"] = 0;
+        }
+        if (!("providerEntries" in $$source)) {
+            this["providerEntries"] = 0;
+        }
+        if (!("imageEntries" in $$source)) {
+            this["imageEntries"] = 0;
+        }
+        if (!("imageCacheBytes" in $$source)) {
+            this["imageCacheBytes"] = 0;
+        }
+        if (!("imageMaxBytes" in $$source)) {
+            this["imageMaxBytes"] = 0;
+        }
+        if (!("lastSyncAt" in $$source)) {
+            this["lastSyncAt"] = 0;
+        }
+        if (!("offline" in $$source)) {
+            this["offline"] = false;
+        }
+        if (!("sync" in $$source)) {
+            this["sync"] = (new SyncStatus());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CacheStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CacheStatus {
+        const $$createField12_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("sync" in $$parsedSource) {
+            $$parsedSource["sync"] = $$createField12_0($$parsedSource["sync"]);
+        }
+        return new CacheStatus($$parsedSource as Partial<CacheStatus>);
+    }
+}
+
+/**
+ * DirListing is returned when browsing a directory.
+ */
+export class DirListing {
+    "path": string;
+    "parentPath": string;
+    "breadcrumbs": Breadcrumb[];
+    "entries": FileEntry[];
+    "totalCount": number;
+    "readOnly": boolean;
+
+    /** Creates a new DirListing instance. */
+    constructor($$source: Partial<DirListing> = {}) {
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("parentPath" in $$source)) {
+            this["parentPath"] = "";
+        }
+        if (!("breadcrumbs" in $$source)) {
+            this["breadcrumbs"] = [];
+        }
+        if (!("entries" in $$source)) {
+            this["entries"] = [];
+        }
+        if (!("totalCount" in $$source)) {
+            this["totalCount"] = 0;
+        }
+        if (!("readOnly" in $$source)) {
+            this["readOnly"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DirListing instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DirListing {
+        const $$createField2_0 = $$createType4;
+        const $$createField3_0 = $$createType6;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("breadcrumbs" in $$parsedSource) {
+            $$parsedSource["breadcrumbs"] = $$createField2_0($$parsedSource["breadcrumbs"]);
+        }
+        if ("entries" in $$parsedSource) {
+            $$parsedSource["entries"] = $$createField3_0($$parsedSource["entries"]);
+        }
+        return new DirListing($$parsedSource as Partial<DirListing>);
+    }
+}
+
+/**
+ * DiscoverySettings stores user-configurable TMDB discovery and caching settings.
+ */
+export class DiscoverySettings {
+    "proxyBaseUrl": string;
+    "proxyAuthToken"?: string;
+    "imageBaseUrl": string;
+    "region": string;
+    "language": string;
+
+    /**
+     * "local" or IANA tz e.g. "Asia/Kolkata"
+     */
+    "timezone": string;
+    "maxImageCacheMB": number;
+    "imageConcurrency": number;
+    "backgroundRefreshMin": number;
+    "enabledSections": string[];
+    "disabledProviderIds": number[];
+    "maxGenreRails": number;
+    "maxProviderRails": number;
+    "watchHistoryIds"?: string[];
+    "watchlistIds"?: string[];
+    "ttls": DiscoveryTTLs;
+
+    /** Creates a new DiscoverySettings instance. */
+    constructor($$source: Partial<DiscoverySettings> = {}) {
+        if (!("proxyBaseUrl" in $$source)) {
+            this["proxyBaseUrl"] = "";
+        }
+        if (!("imageBaseUrl" in $$source)) {
+            this["imageBaseUrl"] = "";
+        }
+        if (!("region" in $$source)) {
+            this["region"] = "";
+        }
+        if (!("language" in $$source)) {
+            this["language"] = "";
+        }
+        if (!("timezone" in $$source)) {
+            this["timezone"] = "";
+        }
+        if (!("maxImageCacheMB" in $$source)) {
+            this["maxImageCacheMB"] = 0;
+        }
+        if (!("imageConcurrency" in $$source)) {
+            this["imageConcurrency"] = 0;
+        }
+        if (!("backgroundRefreshMin" in $$source)) {
+            this["backgroundRefreshMin"] = 0;
+        }
+        if (!("enabledSections" in $$source)) {
+            this["enabledSections"] = [];
+        }
+        if (!("disabledProviderIds" in $$source)) {
+            this["disabledProviderIds"] = [];
+        }
+        if (!("maxGenreRails" in $$source)) {
+            this["maxGenreRails"] = 0;
+        }
+        if (!("maxProviderRails" in $$source)) {
+            this["maxProviderRails"] = 0;
+        }
+        if (!("ttls" in $$source)) {
+            this["ttls"] = (new DiscoveryTTLs());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DiscoverySettings instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DiscoverySettings {
+        const $$createField9_0 = $$createType7;
+        const $$createField10_0 = $$createType8;
+        const $$createField13_0 = $$createType7;
+        const $$createField14_0 = $$createType7;
+        const $$createField15_0 = $$createType9;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("enabledSections" in $$parsedSource) {
+            $$parsedSource["enabledSections"] = $$createField9_0($$parsedSource["enabledSections"]);
+        }
+        if ("disabledProviderIds" in $$parsedSource) {
+            $$parsedSource["disabledProviderIds"] = $$createField10_0($$parsedSource["disabledProviderIds"]);
+        }
+        if ("watchHistoryIds" in $$parsedSource) {
+            $$parsedSource["watchHistoryIds"] = $$createField13_0($$parsedSource["watchHistoryIds"]);
+        }
+        if ("watchlistIds" in $$parsedSource) {
+            $$parsedSource["watchlistIds"] = $$createField14_0($$parsedSource["watchlistIds"]);
+        }
+        if ("ttls" in $$parsedSource) {
+            $$parsedSource["ttls"] = $$createField15_0($$parsedSource["ttls"]);
+        }
+        return new DiscoverySettings($$parsedSource as Partial<DiscoverySettings>);
+    }
+}
+
+/**
+ * DiscoveryTTLs holds configurable cache expiration durations (in seconds).
+ */
+export class DiscoveryTTLs {
+    /**
+     * 24h
+     */
+    "heroSeconds": number;
+
+    /**
+     * 6h
+     */
+    "trendingSeconds": number;
+
+    /**
+     * 12h
+     */
+    "popularSeconds": number;
+
+    /**
+     * 30d
+     */
+    "genresSeconds": number;
+
+    /**
+     * 12h
+     */
+    "genreDiscoverSeconds": number;
+
+    /**
+     * 7d
+     */
+    "providersSeconds": number;
+
+    /**
+     * 12h
+     */
+    "providerDiscoverSecs": number;
+
+    /**
+     * 7d
+     */
+    "detailsSeconds": number;
+
+    /**
+     * 3d
+     */
+    "recommendationsSeconds": number;
+
+    /**
+     * 24h
+     */
+    "searchSeconds": number;
+
+    /**
+     * 30d
+     */
+    "imageSeconds": number;
+
+    /** Creates a new DiscoveryTTLs instance. */
+    constructor($$source: Partial<DiscoveryTTLs> = {}) {
+        if (!("heroSeconds" in $$source)) {
+            this["heroSeconds"] = 0;
+        }
+        if (!("trendingSeconds" in $$source)) {
+            this["trendingSeconds"] = 0;
+        }
+        if (!("popularSeconds" in $$source)) {
+            this["popularSeconds"] = 0;
+        }
+        if (!("genresSeconds" in $$source)) {
+            this["genresSeconds"] = 0;
+        }
+        if (!("genreDiscoverSeconds" in $$source)) {
+            this["genreDiscoverSeconds"] = 0;
+        }
+        if (!("providersSeconds" in $$source)) {
+            this["providersSeconds"] = 0;
+        }
+        if (!("providerDiscoverSecs" in $$source)) {
+            this["providerDiscoverSecs"] = 0;
+        }
+        if (!("detailsSeconds" in $$source)) {
+            this["detailsSeconds"] = 0;
+        }
+        if (!("recommendationsSeconds" in $$source)) {
+            this["recommendationsSeconds"] = 0;
+        }
+        if (!("searchSeconds" in $$source)) {
+            this["searchSeconds"] = 0;
+        }
+        if (!("imageSeconds" in $$source)) {
+            this["imageSeconds"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DiscoveryTTLs instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DiscoveryTTLs {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DiscoveryTTLs($$parsedSource as Partial<DiscoveryTTLs>);
+    }
+}
+
+/**
  * DisplaySettings controls visual and performance behavior.
  */
 export class DisplaySettings {
@@ -226,11 +588,337 @@ export class DisplaySettings {
 }
 
 /**
+ * EntryDetails holds extended metadata for the Properties modal.
+ */
+export class EntryDetails {
+    "entry": FileEntry;
+    "itemCount"?: number;
+    "subtitles"?: SubtitleTrack[];
+    "perm": string;
+
+    /** Creates a new EntryDetails instance. */
+    constructor($$source: Partial<EntryDetails> = {}) {
+        if (!("entry" in $$source)) {
+            this["entry"] = (new FileEntry());
+        }
+        if (!("perm" in $$source)) {
+            this["perm"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new EntryDetails instance from a string or object.
+     */
+    static createFrom($$source: any = {}): EntryDetails {
+        const $$createField0_0 = $$createType5;
+        const $$createField2_0 = $$createType11;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("entry" in $$parsedSource) {
+            $$parsedSource["entry"] = $$createField0_0($$parsedSource["entry"]);
+        }
+        if ("subtitles" in $$parsedSource) {
+            $$parsedSource["subtitles"] = $$createField2_0($$parsedSource["subtitles"]);
+        }
+        return new EntryDetails($$parsedSource as Partial<EntryDetails>);
+    }
+}
+
+/**
+ * FileEntry describes one file or folder in a directory listing.
+ */
+export class FileEntry {
+    "name": string;
+    "path": string;
+    "isDir": boolean;
+    "size": number;
+
+    /**
+     * Unix milliseconds
+     */
+    "modTime": number;
+    "ext": string;
+    "mimeType": string;
+    "category": string;
+    "isHidden": boolean;
+    "readOnly": boolean;
+
+    /** Creates a new FileEntry instance. */
+    constructor($$source: Partial<FileEntry> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("isDir" in $$source)) {
+            this["isDir"] = false;
+        }
+        if (!("size" in $$source)) {
+            this["size"] = 0;
+        }
+        if (!("modTime" in $$source)) {
+            this["modTime"] = 0;
+        }
+        if (!("ext" in $$source)) {
+            this["ext"] = "";
+        }
+        if (!("mimeType" in $$source)) {
+            this["mimeType"] = "";
+        }
+        if (!("category" in $$source)) {
+            this["category"] = "";
+        }
+        if (!("isHidden" in $$source)) {
+            this["isHidden"] = false;
+        }
+        if (!("readOnly" in $$source)) {
+            this["readOnly"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FileEntry instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FileEntry {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new FileEntry($$parsedSource as Partial<FileEntry>);
+    }
+}
+
+/**
+ * FileManagerSettings controls remote-first file browser defaults.
+ */
+export class FileManagerSettings {
+    "showHidden": boolean;
+
+    /**
+     * "name", "date", "size", "type"
+     */
+    "defaultSort": string;
+
+    /**
+     * "asc", "desc"
+     */
+    "defaultSortDir": string;
+
+    /**
+     * "grid", "list"
+     */
+    "defaultViewMode": string;
+
+    /**
+     * 3..30
+     */
+    "slideshowSeconds": number;
+
+    /** Creates a new FileManagerSettings instance. */
+    constructor($$source: Partial<FileManagerSettings> = {}) {
+        if (!("showHidden" in $$source)) {
+            this["showHidden"] = false;
+        }
+        if (!("defaultSort" in $$source)) {
+            this["defaultSort"] = "";
+        }
+        if (!("defaultSortDir" in $$source)) {
+            this["defaultSortDir"] = "";
+        }
+        if (!("defaultViewMode" in $$source)) {
+            this["defaultViewMode"] = "";
+        }
+        if (!("slideshowSeconds" in $$source)) {
+            this["slideshowSeconds"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FileManagerSettings instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FileManagerSettings {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new FileManagerSettings($$parsedSource as Partial<FileManagerSettings>);
+    }
+}
+
+/**
+ * FileOpProgress is emitted via Wails events during long copy/move operations.
+ */
+export class FileOpProgress {
+    "op": string;
+    "current": string;
+    "done": number;
+    "total": number;
+    "percent": number;
+    "error"?: string;
+
+    /** Creates a new FileOpProgress instance. */
+    constructor($$source: Partial<FileOpProgress> = {}) {
+        if (!("op" in $$source)) {
+            this["op"] = "";
+        }
+        if (!("current" in $$source)) {
+            this["current"] = "";
+        }
+        if (!("done" in $$source)) {
+            this["done"] = 0;
+        }
+        if (!("total" in $$source)) {
+            this["total"] = 0;
+        }
+        if (!("percent" in $$source)) {
+            this["percent"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FileOpProgress instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FileOpProgress {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new FileOpProgress($$parsedSource as Partial<FileOpProgress>);
+    }
+}
+
+/**
+ * FileOpResult summarizes the outcome of a copy/move/delete batch.
+ */
+export class FileOpResult {
+    "affected": number;
+    "skipped": number;
+    "errors"?: string[];
+    "lastPath"?: string;
+
+    /** Creates a new FileOpResult instance. */
+    constructor($$source: Partial<FileOpResult> = {}) {
+        if (!("affected" in $$source)) {
+            this["affected"] = 0;
+        }
+        if (!("skipped" in $$source)) {
+            this["skipped"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FileOpResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FileOpResult {
+        const $$createField2_0 = $$createType7;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("errors" in $$parsedSource) {
+            $$parsedSource["errors"] = $$createField2_0($$parsedSource["errors"]);
+        }
+        return new FileOpResult($$parsedSource as Partial<FileOpResult>);
+    }
+}
+
+/**
+ * Genre represents a normalized TMDB movie or TV genre.
+ */
+export class Genre {
+    "id": number;
+
+    /**
+     * "movie" or "tv"
+     */
+    "mediaType": string;
+    "name": string;
+
+    /** Creates a new Genre instance. */
+    constructor($$source: Partial<Genre> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = 0;
+        }
+        if (!("mediaType" in $$source)) {
+            this["mediaType"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Genre instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Genre {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Genre($$parsedSource as Partial<Genre>);
+    }
+}
+
+/**
+ * HeroSelection stores the daily cached hero banner rotation.
+ */
+export class HeroSelection {
+    "cacheKey": string;
+    "dateKey": string;
+    "timezone": string;
+    "generatedAt": number;
+    "expiresAt": number;
+    "stale": boolean;
+    "items": Media[];
+
+    /** Creates a new HeroSelection instance. */
+    constructor($$source: Partial<HeroSelection> = {}) {
+        if (!("cacheKey" in $$source)) {
+            this["cacheKey"] = "";
+        }
+        if (!("dateKey" in $$source)) {
+            this["dateKey"] = "";
+        }
+        if (!("timezone" in $$source)) {
+            this["timezone"] = "";
+        }
+        if (!("generatedAt" in $$source)) {
+            this["generatedAt"] = 0;
+        }
+        if (!("expiresAt" in $$source)) {
+            this["expiresAt"] = 0;
+        }
+        if (!("stale" in $$source)) {
+            this["stale"] = false;
+        }
+        if (!("items" in $$source)) {
+            this["items"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HeroSelection instance from a string or object.
+     */
+    static createFrom($$source: any = {}): HeroSelection {
+        const $$createField6_0 = $$createType13;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("items" in $$parsedSource) {
+            $$parsedSource["items"] = $$createField6_0($$parsedSource["items"]);
+        }
+        return new HeroSelection($$parsedSource as Partial<HeroSelection>);
+    }
+}
+
+/**
  * HomeTVSettings represents persistent user preferences.
  */
 export class HomeTVSettings {
     "display": DisplaySettings;
     "personalization": PersonalizationSettings;
+    "fileManager": FileManagerSettings;
+    "iptv": IPTVSettings;
+    "discovery": DiscoverySettings;
+    "customSources": SavedSource[];
+    "resumePositions": { [_ in string]?: number };
     "remoteKeyMap": { [_ in string]?: string[] };
 
     /** Creates a new HomeTVSettings instance. */
@@ -240,6 +928,21 @@ export class HomeTVSettings {
         }
         if (!("personalization" in $$source)) {
             this["personalization"] = (new PersonalizationSettings());
+        }
+        if (!("fileManager" in $$source)) {
+            this["fileManager"] = (new FileManagerSettings());
+        }
+        if (!("iptv" in $$source)) {
+            this["iptv"] = (new IPTVSettings());
+        }
+        if (!("discovery" in $$source)) {
+            this["discovery"] = (new DiscoverySettings());
+        }
+        if (!("customSources" in $$source)) {
+            this["customSources"] = [];
+        }
+        if (!("resumePositions" in $$source)) {
+            this["resumePositions"] = {};
         }
         if (!("remoteKeyMap" in $$source)) {
             this["remoteKeyMap"] = {};
@@ -252,9 +955,14 @@ export class HomeTVSettings {
      * Creates a new HomeTVSettings instance from a string or object.
      */
     static createFrom($$source: any = {}): HomeTVSettings {
-        const $$createField0_0 = $$createType2;
-        const $$createField1_0 = $$createType3;
-        const $$createField2_0 = $$createType5;
+        const $$createField0_0 = $$createType14;
+        const $$createField1_0 = $$createType15;
+        const $$createField2_0 = $$createType16;
+        const $$createField3_0 = $$createType17;
+        const $$createField4_0 = $$createType18;
+        const $$createField5_0 = $$createType20;
+        const $$createField6_0 = $$createType21;
+        const $$createField7_0 = $$createType22;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("display" in $$parsedSource) {
             $$parsedSource["display"] = $$createField0_0($$parsedSource["display"]);
@@ -262,10 +970,520 @@ export class HomeTVSettings {
         if ("personalization" in $$parsedSource) {
             $$parsedSource["personalization"] = $$createField1_0($$parsedSource["personalization"]);
         }
+        if ("fileManager" in $$parsedSource) {
+            $$parsedSource["fileManager"] = $$createField2_0($$parsedSource["fileManager"]);
+        }
+        if ("iptv" in $$parsedSource) {
+            $$parsedSource["iptv"] = $$createField3_0($$parsedSource["iptv"]);
+        }
+        if ("discovery" in $$parsedSource) {
+            $$parsedSource["discovery"] = $$createField4_0($$parsedSource["discovery"]);
+        }
+        if ("customSources" in $$parsedSource) {
+            $$parsedSource["customSources"] = $$createField5_0($$parsedSource["customSources"]);
+        }
+        if ("resumePositions" in $$parsedSource) {
+            $$parsedSource["resumePositions"] = $$createField6_0($$parsedSource["resumePositions"]);
+        }
         if ("remoteKeyMap" in $$parsedSource) {
-            $$parsedSource["remoteKeyMap"] = $$createField2_0($$parsedSource["remoteKeyMap"]);
+            $$parsedSource["remoteKeyMap"] = $$createField7_0($$parsedSource["remoteKeyMap"]);
         }
         return new HomeTVSettings($$parsedSource as Partial<HomeTVSettings>);
+    }
+}
+
+/**
+ * HomepagePayload is the complete cached/rendered homepage returned to the frontend.
+ */
+export class HomepagePayload {
+    "version": number;
+    "generatedAt": number;
+    "expiresAt": number;
+    "offline": boolean;
+    "stale": boolean;
+    "region": string;
+    "language": string;
+    "hero": HeroSelection;
+    "sections": HomepageSection[];
+    "movieGenres"?: Genre[];
+    "tvGenres"?: Genre[];
+    "providers"?: StreamingProvider[];
+    "sync": SyncStatus;
+    "error"?: string;
+
+    /** Creates a new HomepagePayload instance. */
+    constructor($$source: Partial<HomepagePayload> = {}) {
+        if (!("version" in $$source)) {
+            this["version"] = 0;
+        }
+        if (!("generatedAt" in $$source)) {
+            this["generatedAt"] = 0;
+        }
+        if (!("expiresAt" in $$source)) {
+            this["expiresAt"] = 0;
+        }
+        if (!("offline" in $$source)) {
+            this["offline"] = false;
+        }
+        if (!("stale" in $$source)) {
+            this["stale"] = false;
+        }
+        if (!("region" in $$source)) {
+            this["region"] = "";
+        }
+        if (!("language" in $$source)) {
+            this["language"] = "";
+        }
+        if (!("hero" in $$source)) {
+            this["hero"] = (new HeroSelection());
+        }
+        if (!("sections" in $$source)) {
+            this["sections"] = [];
+        }
+        if (!("sync" in $$source)) {
+            this["sync"] = (new SyncStatus());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HomepagePayload instance from a string or object.
+     */
+    static createFrom($$source: any = {}): HomepagePayload {
+        const $$createField7_0 = $$createType23;
+        const $$createField8_0 = $$createType25;
+        const $$createField9_0 = $$createType27;
+        const $$createField10_0 = $$createType27;
+        const $$createField11_0 = $$createType29;
+        const $$createField12_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("hero" in $$parsedSource) {
+            $$parsedSource["hero"] = $$createField7_0($$parsedSource["hero"]);
+        }
+        if ("sections" in $$parsedSource) {
+            $$parsedSource["sections"] = $$createField8_0($$parsedSource["sections"]);
+        }
+        if ("movieGenres" in $$parsedSource) {
+            $$parsedSource["movieGenres"] = $$createField9_0($$parsedSource["movieGenres"]);
+        }
+        if ("tvGenres" in $$parsedSource) {
+            $$parsedSource["tvGenres"] = $$createField10_0($$parsedSource["tvGenres"]);
+        }
+        if ("providers" in $$parsedSource) {
+            $$parsedSource["providers"] = $$createField11_0($$parsedSource["providers"]);
+        }
+        if ("sync" in $$parsedSource) {
+            $$parsedSource["sync"] = $$createField12_0($$parsedSource["sync"]);
+        }
+        return new HomepagePayload($$parsedSource as Partial<HomepagePayload>);
+    }
+}
+
+/**
+ * HomepageSection represents a single data-driven section/rail on the homepage.
+ */
+export class HomepageSection {
+    "id": string;
+
+    /**
+     * "rail", "genre_rail", "provider_rail", "discovery_rail"
+     */
+    "type": string;
+    "title": string;
+    "subtitle"?: string;
+
+    /**
+     * "movie", "tv", "mixed"
+     */
+    "mediaType"?: string;
+    "genreId"?: number;
+    "provider"?: StreamingProvider | null;
+    "items": Media[];
+    "page"?: number;
+    "totalPages"?: number;
+    "stale"?: boolean;
+    "updatedAt"?: number;
+
+    /** Creates a new HomepageSection instance. */
+    constructor($$source: Partial<HomepageSection> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("type" in $$source)) {
+            this["type"] = "";
+        }
+        if (!("title" in $$source)) {
+            this["title"] = "";
+        }
+        if (!("items" in $$source)) {
+            this["items"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HomepageSection instance from a string or object.
+     */
+    static createFrom($$source: any = {}): HomepageSection {
+        const $$createField6_0 = $$createType30;
+        const $$createField7_0 = $$createType13;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("provider" in $$parsedSource) {
+            $$parsedSource["provider"] = $$createField6_0($$parsedSource["provider"]);
+        }
+        if ("items" in $$parsedSource) {
+            $$parsedSource["items"] = $$createField7_0($$parsedSource["items"]);
+        }
+        return new HomepageSection($$parsedSource as Partial<HomepageSection>);
+    }
+}
+
+/**
+ * IPTVChannel represents one live stream channel with optional EPG timing.
+ */
+export class IPTVChannel {
+    "id": string;
+    "tvgId"?: string;
+    "name": string;
+    "logo"?: string;
+    "group": string;
+    "country"?: string;
+    "network"?: string;
+    "url": string;
+    "favorite": boolean;
+    "now"?: IPTVProgramme | null;
+    "next"?: IPTVProgramme | null;
+
+    /** Creates a new IPTVChannel instance. */
+    constructor($$source: Partial<IPTVChannel> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("group" in $$source)) {
+            this["group"] = "";
+        }
+        if (!("url" in $$source)) {
+            this["url"] = "";
+        }
+        if (!("favorite" in $$source)) {
+            this["favorite"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVChannel instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVChannel {
+        const $$createField9_0 = $$createType32;
+        const $$createField10_0 = $$createType32;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("now" in $$parsedSource) {
+            $$parsedSource["now"] = $$createField9_0($$parsedSource["now"]);
+        }
+        if ("next" in $$parsedSource) {
+            $$parsedSource["next"] = $$createField10_0($$parsedSource["next"]);
+        }
+        return new IPTVChannel($$parsedSource as Partial<IPTVChannel>);
+    }
+}
+
+/**
+ * IPTVGroup summarizes a channel category with its count.
+ */
+export class IPTVGroup {
+    "name": string;
+    "count": number;
+
+    /** Creates a new IPTVGroup instance. */
+    constructor($$source: Partial<IPTVGroup> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("count" in $$source)) {
+            this["count"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVGroup instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVGroup {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new IPTVGroup($$parsedSource as Partial<IPTVGroup>);
+    }
+}
+
+/**
+ * IPTVPage returns a fast paginated slice of channels for smooth TV rendering.
+ */
+export class IPTVPage {
+    "channels": IPTVChannel[];
+    "totalCount": number;
+    "offset": number;
+    "limit": number;
+    "hasMore": boolean;
+
+    /** Creates a new IPTVPage instance. */
+    constructor($$source: Partial<IPTVPage> = {}) {
+        if (!("channels" in $$source)) {
+            this["channels"] = [];
+        }
+        if (!("totalCount" in $$source)) {
+            this["totalCount"] = 0;
+        }
+        if (!("offset" in $$source)) {
+            this["offset"] = 0;
+        }
+        if (!("limit" in $$source)) {
+            this["limit"] = 0;
+        }
+        if (!("hasMore" in $$source)) {
+            this["hasMore"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVPage instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVPage {
+        const $$createField0_0 = $$createType34;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("channels" in $$parsedSource) {
+            $$parsedSource["channels"] = $$createField0_0($$parsedSource["channels"]);
+        }
+        return new IPTVPage($$parsedSource as Partial<IPTVPage>);
+    }
+}
+
+/**
+ * IPTVProgramme describes one scheduled TV programme from XMLTV EPG data.
+ */
+export class IPTVProgramme {
+    "channelId": string;
+    "title": string;
+    "desc"?: string;
+    "category"?: string;
+    "startMs": number;
+    "stopMs": number;
+
+    /** Creates a new IPTVProgramme instance. */
+    constructor($$source: Partial<IPTVProgramme> = {}) {
+        if (!("channelId" in $$source)) {
+            this["channelId"] = "";
+        }
+        if (!("title" in $$source)) {
+            this["title"] = "";
+        }
+        if (!("startMs" in $$source)) {
+            this["startMs"] = 0;
+        }
+        if (!("stopMs" in $$source)) {
+            this["stopMs"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVProgramme instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVProgramme {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new IPTVProgramme($$parsedSource as Partial<IPTVProgramme>);
+    }
+}
+
+/**
+ * IPTVSettings stores user playlist URL, optional XMLTV EPG URL, and pinned favorite channels.
+ */
+export class IPTVSettings {
+    "playlistUrl": string;
+    "epgUrl": string;
+    "favoriteIds": string[];
+
+    /** Creates a new IPTVSettings instance. */
+    constructor($$source: Partial<IPTVSettings> = {}) {
+        if (!("playlistUrl" in $$source)) {
+            this["playlistUrl"] = "";
+        }
+        if (!("epgUrl" in $$source)) {
+            this["epgUrl"] = "";
+        }
+        if (!("favoriteIds" in $$source)) {
+            this["favoriteIds"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVSettings instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVSettings {
+        const $$createField2_0 = $$createType7;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("favoriteIds" in $$parsedSource) {
+            $$parsedSource["favoriteIds"] = $$createField2_0($$parsedSource["favoriteIds"]);
+        }
+        return new IPTVSettings($$parsedSource as Partial<IPTVSettings>);
+    }
+}
+
+/**
+ * IPTVStatus reports cache/EPG load health.
+ */
+export class IPTVStatus {
+    "playlistUrl": string;
+    "epgUrl": string;
+    "totalChannels": number;
+    "totalGroups": number;
+    "epgChannels": number;
+    "favoriteCount": number;
+    "lastUpdatedMs": number;
+    "loaded": boolean;
+    "error"?: string;
+
+    /** Creates a new IPTVStatus instance. */
+    constructor($$source: Partial<IPTVStatus> = {}) {
+        if (!("playlistUrl" in $$source)) {
+            this["playlistUrl"] = "";
+        }
+        if (!("epgUrl" in $$source)) {
+            this["epgUrl"] = "";
+        }
+        if (!("totalChannels" in $$source)) {
+            this["totalChannels"] = 0;
+        }
+        if (!("totalGroups" in $$source)) {
+            this["totalGroups"] = 0;
+        }
+        if (!("epgChannels" in $$source)) {
+            this["epgChannels"] = 0;
+        }
+        if (!("favoriteCount" in $$source)) {
+            this["favoriteCount"] = 0;
+        }
+        if (!("lastUpdatedMs" in $$source)) {
+            this["lastUpdatedMs"] = 0;
+        }
+        if (!("loaded" in $$source)) {
+            this["loaded"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IPTVStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IPTVStatus {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new IPTVStatus($$parsedSource as Partial<IPTVStatus>);
+    }
+}
+
+/**
+ * IndexedFolder represents a discovered folder containing local photos or audio files.
+ */
+export class IndexedFolder {
+    "name": string;
+    "path": string;
+    "itemCount": number;
+    "coverPath"?: string;
+    "latestModTime": number;
+
+    /** Creates a new IndexedFolder instance. */
+    constructor($$source: Partial<IndexedFolder> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("itemCount" in $$source)) {
+            this["itemCount"] = 0;
+        }
+        if (!("latestModTime" in $$source)) {
+            this["latestModTime"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IndexedFolder instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IndexedFolder {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new IndexedFolder($$parsedSource as Partial<IndexedFolder>);
+    }
+}
+
+/**
+ * IndexedMediaItem represents a single indexed local photo or audio track.
+ */
+export class IndexedMediaItem {
+    "name": string;
+    "title": string;
+    "path": string;
+    "folderName": string;
+    "folderPath": string;
+    "size": number;
+    "modTime": number;
+    "ext": string;
+    "category": string;
+    "coverPath"?: string;
+
+    /** Creates a new IndexedMediaItem instance. */
+    constructor($$source: Partial<IndexedMediaItem> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("title" in $$source)) {
+            this["title"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("folderName" in $$source)) {
+            this["folderName"] = "";
+        }
+        if (!("folderPath" in $$source)) {
+            this["folderPath"] = "";
+        }
+        if (!("size" in $$source)) {
+            this["size"] = 0;
+        }
+        if (!("modTime" in $$source)) {
+            this["modTime"] = 0;
+        }
+        if (!("ext" in $$source)) {
+            this["ext"] = "";
+        }
+        if (!("category" in $$source)) {
+            this["category"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new IndexedMediaItem instance from a string or object.
+     */
+    static createFrom($$source: any = {}): IndexedMediaItem {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new IndexedMediaItem($$parsedSource as Partial<IndexedMediaItem>);
     }
 }
 
@@ -298,6 +1516,532 @@ export class InputDeviceInfo {
     static createFrom($$source: any = {}): InputDeviceInfo {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new InputDeviceInfo($$parsedSource as Partial<InputDeviceInfo>);
+    }
+}
+
+/**
+ * LocalMediaIndex is returned when scanning local sources for Photos or Music.
+ */
+export class LocalMediaIndex {
+    /**
+     * "image" or "audio"
+     */
+    "kind": string;
+    "folders": IndexedFolder[];
+    "items": IndexedMediaItem[];
+    "totalCount": number;
+    "scannedAt": number;
+
+    /** Creates a new LocalMediaIndex instance. */
+    constructor($$source: Partial<LocalMediaIndex> = {}) {
+        if (!("kind" in $$source)) {
+            this["kind"] = "";
+        }
+        if (!("folders" in $$source)) {
+            this["folders"] = [];
+        }
+        if (!("items" in $$source)) {
+            this["items"] = [];
+        }
+        if (!("totalCount" in $$source)) {
+            this["totalCount"] = 0;
+        }
+        if (!("scannedAt" in $$source)) {
+            this["scannedAt"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new LocalMediaIndex instance from a string or object.
+     */
+    static createFrom($$source: any = {}): LocalMediaIndex {
+        const $$createField1_0 = $$createType36;
+        const $$createField2_0 = $$createType38;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("folders" in $$parsedSource) {
+            $$parsedSource["folders"] = $$createField1_0($$parsedSource["folders"]);
+        }
+        if ("items" in $$parsedSource) {
+            $$parsedSource["items"] = $$createField2_0($$parsedSource["items"]);
+        }
+        return new LocalMediaIndex($$parsedSource as Partial<LocalMediaIndex>);
+    }
+}
+
+/**
+ * Media represents a normalized movie or TV show independent of raw TMDB schemas.
+ */
+export class Media {
+    "id": string;
+    "tmdbId": number;
+
+    /**
+     * "movie" or "tv"
+     */
+    "mediaType": string;
+    "title": string;
+    "originalTitle": string;
+    "overview": string;
+    "releaseDate": string;
+    "year": number;
+    "rating": number;
+    "voteCount": number;
+    "posterPath": string;
+    "backdropPath": string;
+    "logoPath": string;
+    "posterUrl"?: string;
+    "backdropUrl"?: string;
+    "logoUrl"?: string;
+    "genreIds": number[];
+    "genres": string[];
+    "popularity": number;
+    "originalLanguage": string;
+    "providerIds"?: number[];
+
+    /** Creates a new Media instance. */
+    constructor($$source: Partial<Media> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("tmdbId" in $$source)) {
+            this["tmdbId"] = 0;
+        }
+        if (!("mediaType" in $$source)) {
+            this["mediaType"] = "";
+        }
+        if (!("title" in $$source)) {
+            this["title"] = "";
+        }
+        if (!("originalTitle" in $$source)) {
+            this["originalTitle"] = "";
+        }
+        if (!("overview" in $$source)) {
+            this["overview"] = "";
+        }
+        if (!("releaseDate" in $$source)) {
+            this["releaseDate"] = "";
+        }
+        if (!("year" in $$source)) {
+            this["year"] = 0;
+        }
+        if (!("rating" in $$source)) {
+            this["rating"] = 0;
+        }
+        if (!("voteCount" in $$source)) {
+            this["voteCount"] = 0;
+        }
+        if (!("posterPath" in $$source)) {
+            this["posterPath"] = "";
+        }
+        if (!("backdropPath" in $$source)) {
+            this["backdropPath"] = "";
+        }
+        if (!("logoPath" in $$source)) {
+            this["logoPath"] = "";
+        }
+        if (!("genreIds" in $$source)) {
+            this["genreIds"] = [];
+        }
+        if (!("genres" in $$source)) {
+            this["genres"] = [];
+        }
+        if (!("popularity" in $$source)) {
+            this["popularity"] = 0;
+        }
+        if (!("originalLanguage" in $$source)) {
+            this["originalLanguage"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Media instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Media {
+        const $$createField16_0 = $$createType8;
+        const $$createField17_0 = $$createType7;
+        const $$createField20_0 = $$createType8;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("genreIds" in $$parsedSource) {
+            $$parsedSource["genreIds"] = $$createField16_0($$parsedSource["genreIds"]);
+        }
+        if ("genres" in $$parsedSource) {
+            $$parsedSource["genres"] = $$createField17_0($$parsedSource["genres"]);
+        }
+        if ("providerIds" in $$parsedSource) {
+            $$parsedSource["providerIds"] = $$createField20_0($$parsedSource["providerIds"]);
+        }
+        return new Media($$parsedSource as Partial<Media>);
+    }
+}
+
+/**
+ * MediaCastMember represents a normalized cast credit entry.
+ */
+export class MediaCastMember {
+    "id": number;
+    "name": string;
+    "character": string;
+    "profilePath"?: string;
+    "profileUrl"?: string;
+
+    /** Creates a new MediaCastMember instance. */
+    constructor($$source: Partial<MediaCastMember> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("character" in $$source)) {
+            this["character"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MediaCastMember instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MediaCastMember {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new MediaCastMember($$parsedSource as Partial<MediaCastMember>);
+    }
+}
+
+/**
+ * MediaCollection represents a movie franchise/collection (e.g., Part 1, Part 2, Part 3).
+ */
+export class MediaCollection {
+    "id": number;
+    "name": string;
+    "overview"?: string;
+    "posterPath"?: string;
+    "posterUrl"?: string;
+    "backdropPath"?: string;
+    "backdropUrl"?: string;
+    "parts"?: Media[];
+
+    /** Creates a new MediaCollection instance. */
+    constructor($$source: Partial<MediaCollection> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MediaCollection instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MediaCollection {
+        const $$createField7_0 = $$createType13;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("parts" in $$parsedSource) {
+            $$parsedSource["parts"] = $$createField7_0($$parsedSource["parts"]);
+        }
+        return new MediaCollection($$parsedSource as Partial<MediaCollection>);
+    }
+}
+
+/**
+ * MediaDetail extends Media with rich movie/TV details returned by detail endpoints.
+ */
+export class MediaDetail {
+    "id": string;
+    "tmdbId": number;
+
+    /**
+     * "movie" or "tv"
+     */
+    "mediaType": string;
+    "title": string;
+    "originalTitle": string;
+    "overview": string;
+    "releaseDate": string;
+    "year": number;
+    "rating": number;
+    "voteCount": number;
+    "posterPath": string;
+    "backdropPath": string;
+    "logoPath": string;
+    "posterUrl"?: string;
+    "backdropUrl"?: string;
+    "logoUrl"?: string;
+    "genreIds": number[];
+    "genres": string[];
+    "popularity": number;
+    "originalLanguage": string;
+    "providerIds"?: number[];
+    "tagline"?: string;
+    "status"?: string;
+
+    /**
+     * minutes (movies) or episode runtime (TV)
+     */
+    "runtime"?: number;
+    "numberOfSeasons"?: number;
+    "numberOfEpisodes"?: number;
+    "seasons"?: SeasonSummary[];
+    "collection"?: MediaCollection | null;
+    "cast"?: MediaCastMember[];
+    "watchProviders"?: WatchProviderAvailability[];
+    "similar"?: Media[];
+    "recommendations"?: Media[];
+    "homepage"?: string;
+
+    /** Creates a new MediaDetail instance. */
+    constructor($$source: Partial<MediaDetail> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("tmdbId" in $$source)) {
+            this["tmdbId"] = 0;
+        }
+        if (!("mediaType" in $$source)) {
+            this["mediaType"] = "";
+        }
+        if (!("title" in $$source)) {
+            this["title"] = "";
+        }
+        if (!("originalTitle" in $$source)) {
+            this["originalTitle"] = "";
+        }
+        if (!("overview" in $$source)) {
+            this["overview"] = "";
+        }
+        if (!("releaseDate" in $$source)) {
+            this["releaseDate"] = "";
+        }
+        if (!("year" in $$source)) {
+            this["year"] = 0;
+        }
+        if (!("rating" in $$source)) {
+            this["rating"] = 0;
+        }
+        if (!("voteCount" in $$source)) {
+            this["voteCount"] = 0;
+        }
+        if (!("posterPath" in $$source)) {
+            this["posterPath"] = "";
+        }
+        if (!("backdropPath" in $$source)) {
+            this["backdropPath"] = "";
+        }
+        if (!("logoPath" in $$source)) {
+            this["logoPath"] = "";
+        }
+        if (!("genreIds" in $$source)) {
+            this["genreIds"] = [];
+        }
+        if (!("genres" in $$source)) {
+            this["genres"] = [];
+        }
+        if (!("popularity" in $$source)) {
+            this["popularity"] = 0;
+        }
+        if (!("originalLanguage" in $$source)) {
+            this["originalLanguage"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MediaDetail instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MediaDetail {
+        const $$createField16_0 = $$createType8;
+        const $$createField17_0 = $$createType7;
+        const $$createField20_0 = $$createType8;
+        const $$createField26_0 = $$createType40;
+        const $$createField27_0 = $$createType42;
+        const $$createField28_0 = $$createType44;
+        const $$createField29_0 = $$createType46;
+        const $$createField30_0 = $$createType13;
+        const $$createField31_0 = $$createType13;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("genreIds" in $$parsedSource) {
+            $$parsedSource["genreIds"] = $$createField16_0($$parsedSource["genreIds"]);
+        }
+        if ("genres" in $$parsedSource) {
+            $$parsedSource["genres"] = $$createField17_0($$parsedSource["genres"]);
+        }
+        if ("providerIds" in $$parsedSource) {
+            $$parsedSource["providerIds"] = $$createField20_0($$parsedSource["providerIds"]);
+        }
+        if ("seasons" in $$parsedSource) {
+            $$parsedSource["seasons"] = $$createField26_0($$parsedSource["seasons"]);
+        }
+        if ("collection" in $$parsedSource) {
+            $$parsedSource["collection"] = $$createField27_0($$parsedSource["collection"]);
+        }
+        if ("cast" in $$parsedSource) {
+            $$parsedSource["cast"] = $$createField28_0($$parsedSource["cast"]);
+        }
+        if ("watchProviders" in $$parsedSource) {
+            $$parsedSource["watchProviders"] = $$createField29_0($$parsedSource["watchProviders"]);
+        }
+        if ("similar" in $$parsedSource) {
+            $$parsedSource["similar"] = $$createField30_0($$parsedSource["similar"]);
+        }
+        if ("recommendations" in $$parsedSource) {
+            $$parsedSource["recommendations"] = $$createField31_0($$parsedSource["recommendations"]);
+        }
+        return new MediaDetail($$parsedSource as Partial<MediaDetail>);
+    }
+}
+
+/**
+ * MediaServerInfo describes the loopback media server connection details for the frontend.
+ */
+export class MediaServerInfo {
+    "baseUrl": string;
+    "token": string;
+
+    /** Creates a new MediaServerInfo instance. */
+    constructor($$source: Partial<MediaServerInfo> = {}) {
+        if (!("baseUrl" in $$source)) {
+            this["baseUrl"] = "";
+        }
+        if (!("token" in $$source)) {
+            this["token"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MediaServerInfo instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MediaServerInfo {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new MediaServerInfo($$parsedSource as Partial<MediaServerInfo>);
+    }
+}
+
+/**
+ * MediaSource represents any browsable or configured storage/media source.
+ */
+export class MediaSource {
+    "id": string;
+    "name": string;
+    "kind": string;
+    "path": string;
+    "mountPoint"?: string;
+    "filesystem"?: string;
+    "device"?: string;
+    "totalBytes": number;
+    "usedBytes": number;
+    "freeBytes": number;
+    "removable": boolean;
+    "readOnly": boolean;
+    "connected": boolean;
+    "pinned": boolean;
+    "itemCount"?: number;
+
+    /**
+     * "user", "storage", "network"
+     */
+    "group": string;
+
+    /** Creates a new MediaSource instance. */
+    constructor($$source: Partial<MediaSource> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("kind" in $$source)) {
+            this["kind"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("totalBytes" in $$source)) {
+            this["totalBytes"] = 0;
+        }
+        if (!("usedBytes" in $$source)) {
+            this["usedBytes"] = 0;
+        }
+        if (!("freeBytes" in $$source)) {
+            this["freeBytes"] = 0;
+        }
+        if (!("removable" in $$source)) {
+            this["removable"] = false;
+        }
+        if (!("readOnly" in $$source)) {
+            this["readOnly"] = false;
+        }
+        if (!("connected" in $$source)) {
+            this["connected"] = false;
+        }
+        if (!("pinned" in $$source)) {
+            this["pinned"] = false;
+        }
+        if (!("group" in $$source)) {
+            this["group"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MediaSource instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MediaSource {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new MediaSource($$parsedSource as Partial<MediaSource>);
+    }
+}
+
+/**
+ * NativePlayerOption describes a detected system media player capable of VLC-level codec playback.
+ */
+export class NativePlayerOption {
+    /**
+     * "mpv", "vlc", "iina"
+     */
+    "id": string;
+
+    /**
+     * Human label
+     */
+    "name": string;
+
+    /**
+     * Executable path
+     */
+    "path": string;
+
+    /** Creates a new NativePlayerOption instance. */
+    constructor($$source: Partial<NativePlayerOption> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new NativePlayerOption instance from a string or object.
+     */
+    static createFrom($$source: any = {}): NativePlayerOption {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new NativePlayerOption($$parsedSource as Partial<NativePlayerOption>);
     }
 }
 
@@ -342,6 +2086,56 @@ export class NetworkStatus {
 }
 
 /**
+ * PagedMedia holds a paginated discovery or search result list.
+ */
+export class PagedMedia {
+    "items": Media[];
+    "page": number;
+    "totalPages": number;
+    "totalCount": number;
+    "stale": boolean;
+    "offline": boolean;
+    "cacheKey"?: string;
+    "updatedAt"?: number;
+
+    /** Creates a new PagedMedia instance. */
+    constructor($$source: Partial<PagedMedia> = {}) {
+        if (!("items" in $$source)) {
+            this["items"] = [];
+        }
+        if (!("page" in $$source)) {
+            this["page"] = 0;
+        }
+        if (!("totalPages" in $$source)) {
+            this["totalPages"] = 0;
+        }
+        if (!("totalCount" in $$source)) {
+            this["totalCount"] = 0;
+        }
+        if (!("stale" in $$source)) {
+            this["stale"] = false;
+        }
+        if (!("offline" in $$source)) {
+            this["offline"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PagedMedia instance from a string or object.
+     */
+    static createFrom($$source: any = {}): PagedMedia {
+        const $$createField0_0 = $$createType13;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("items" in $$parsedSource) {
+            $$parsedSource["items"] = $$createField0_0($$parsedSource["items"]);
+        }
+        return new PagedMedia($$parsedSource as Partial<PagedMedia>);
+    }
+}
+
+/**
  * PersonalizationSettings controls home screen layout preferences.
  */
 export class PersonalizationSettings {
@@ -362,6 +2156,58 @@ export class PersonalizationSettings {
     static createFrom($$source: any = {}): PersonalizationSettings {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new PersonalizationSettings($$parsedSource as Partial<PersonalizationSettings>);
+    }
+}
+
+/**
+ * PlayerCapabilities reports what playback engines are installed on the host.
+ */
+export class PlayerCapabilities {
+    "hasFfmpeg": boolean;
+    "hasMpv": boolean;
+    "hasVlc": boolean;
+    "hasIina": boolean;
+
+    /**
+     * "mpv" | "vlc" | "iina" | ""
+     */
+    "preferredNative": string;
+    "players": NativePlayerOption[];
+
+    /** Creates a new PlayerCapabilities instance. */
+    constructor($$source: Partial<PlayerCapabilities> = {}) {
+        if (!("hasFfmpeg" in $$source)) {
+            this["hasFfmpeg"] = false;
+        }
+        if (!("hasMpv" in $$source)) {
+            this["hasMpv"] = false;
+        }
+        if (!("hasVlc" in $$source)) {
+            this["hasVlc"] = false;
+        }
+        if (!("hasIina" in $$source)) {
+            this["hasIina"] = false;
+        }
+        if (!("preferredNative" in $$source)) {
+            this["preferredNative"] = "";
+        }
+        if (!("players" in $$source)) {
+            this["players"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PlayerCapabilities instance from a string or object.
+     */
+    static createFrom($$source: any = {}): PlayerCapabilities {
+        const $$createField5_0 = $$createType48;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("players" in $$parsedSource) {
+            $$parsedSource["players"] = $$createField5_0($$parsedSource["players"]);
+        }
+        return new PlayerCapabilities($$parsedSource as Partial<PlayerCapabilities>);
     }
 }
 
@@ -389,12 +2235,227 @@ export class RemoteStatus {
      * Creates a new RemoteStatus instance from a string or object.
      */
     static createFrom($$source: any = {}): RemoteStatus {
-        const $$createField1_0 = $$createType7;
+        const $$createField1_0 = $$createType50;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("devices" in $$parsedSource) {
             $$parsedSource["devices"] = $$createField1_0($$parsedSource["devices"]);
         }
         return new RemoteStatus($$parsedSource as Partial<RemoteStatus>);
+    }
+}
+
+/**
+ * SavedSource stores a user-pinned folder or network/media server definition.
+ */
+export class SavedSource {
+    "id": string;
+    "name": string;
+
+    /**
+     * "custom", "smb", "nfs", "nas", "jellyfin", "plex"
+     */
+    "kind": string;
+
+    /**
+     * local path or mounted path or server URL
+     */
+    "path": string;
+    "pinned": boolean;
+    "readOnly"?: boolean;
+
+    /** Creates a new SavedSource instance. */
+    constructor($$source: Partial<SavedSource> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("kind" in $$source)) {
+            this["kind"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("pinned" in $$source)) {
+            this["pinned"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SavedSource instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SavedSource {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SavedSource($$parsedSource as Partial<SavedSource>);
+    }
+}
+
+/**
+ * SeasonSummary represents high-level metadata for a single TV season.
+ */
+export class SeasonSummary {
+    "seasonNumber": number;
+    "name": string;
+    "overview"?: string;
+    "posterPath"?: string;
+    "posterUrl"?: string;
+    "airDate"?: string;
+    "episodeCount": number;
+
+    /** Creates a new SeasonSummary instance. */
+    constructor($$source: Partial<SeasonSummary> = {}) {
+        if (!("seasonNumber" in $$source)) {
+            this["seasonNumber"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("episodeCount" in $$source)) {
+            this["episodeCount"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SeasonSummary instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SeasonSummary {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SeasonSummary($$parsedSource as Partial<SeasonSummary>);
+    }
+}
+
+/**
+ * StreamingProvider represents a region-specific OTT streaming provider from TMDB.
+ */
+export class StreamingProvider {
+    "providerId": number;
+    "name": string;
+    "logoPath": string;
+    "logoUrl"?: string;
+    "displayPriority": number;
+    "region": string;
+
+    /**
+     * "movie", "tv", or "both"
+     */
+    "mediaType": string;
+    "enabled": boolean;
+
+    /** Creates a new StreamingProvider instance. */
+    constructor($$source: Partial<StreamingProvider> = {}) {
+        if (!("providerId" in $$source)) {
+            this["providerId"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("logoPath" in $$source)) {
+            this["logoPath"] = "";
+        }
+        if (!("displayPriority" in $$source)) {
+            this["displayPriority"] = 0;
+        }
+        if (!("region" in $$source)) {
+            this["region"] = "";
+        }
+        if (!("mediaType" in $$source)) {
+            this["mediaType"] = "";
+        }
+        if (!("enabled" in $$source)) {
+            this["enabled"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StreamingProvider instance from a string or object.
+     */
+    static createFrom($$source: any = {}): StreamingProvider {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StreamingProvider($$parsedSource as Partial<StreamingProvider>);
+    }
+}
+
+/**
+ * SubtitleTrack describes a discovered sidecar subtitle file for a video.
+ */
+export class SubtitleTrack {
+    "label": string;
+    "lang": string;
+    "path": string;
+    "ext": string;
+
+    /** Creates a new SubtitleTrack instance. */
+    constructor($$source: Partial<SubtitleTrack> = {}) {
+        if (!("label" in $$source)) {
+            this["label"] = "";
+        }
+        if (!("lang" in $$source)) {
+            this["lang"] = "";
+        }
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("ext" in $$source)) {
+            this["ext"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SubtitleTrack instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SubtitleTrack {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SubtitleTrack($$parsedSource as Partial<SubtitleTrack>);
+    }
+}
+
+/**
+ * SyncStatus exposes background synchronization state to the frontend.
+ */
+export class SyncStatus {
+    "syncing": boolean;
+    "activeJobs": number;
+    "lastSyncAt": number;
+    "lastError"?: string;
+    "offline": boolean;
+    "proxyHealthy": boolean;
+
+    /** Creates a new SyncStatus instance. */
+    constructor($$source: Partial<SyncStatus> = {}) {
+        if (!("syncing" in $$source)) {
+            this["syncing"] = false;
+        }
+        if (!("activeJobs" in $$source)) {
+            this["activeJobs"] = 0;
+        }
+        if (!("lastSyncAt" in $$source)) {
+            this["lastSyncAt"] = 0;
+        }
+        if (!("offline" in $$source)) {
+            this["offline"] = false;
+        }
+        if (!("proxyHealthy" in $$source)) {
+            this["proxyHealthy"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SyncStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SyncStatus {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SyncStatus($$parsedSource as Partial<SyncStatus>);
     }
 }
 
@@ -437,7 +2498,7 @@ export class SystemStatus {
      * Creates a new SystemStatus instance from a string or object.
      */
     static createFrom($$source: any = {}): SystemStatus {
-        const $$createField5_0 = $$createType8;
+        const $$createField5_0 = $$createType51;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("network" in $$parsedSource) {
             $$parsedSource["network"] = $$createField5_0($$parsedSource["network"]);
@@ -446,13 +2507,185 @@ export class SystemStatus {
     }
 }
 
+/**
+ * TVEpisode represents a normalized episode within a TV season.
+ */
+export class TVEpisode {
+    "episodeNumber": number;
+    "seasonNumber": number;
+    "name": string;
+    "overview": string;
+    "airDate"?: string;
+    "runtime"?: number;
+    "stillPath"?: string;
+    "stillUrl"?: string;
+    "rating"?: number;
+
+    /** Creates a new TVEpisode instance. */
+    constructor($$source: Partial<TVEpisode> = {}) {
+        if (!("episodeNumber" in $$source)) {
+            this["episodeNumber"] = 0;
+        }
+        if (!("seasonNumber" in $$source)) {
+            this["seasonNumber"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("overview" in $$source)) {
+            this["overview"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TVEpisode instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TVEpisode {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TVEpisode($$parsedSource as Partial<TVEpisode>);
+    }
+}
+
+/**
+ * TVSeasonDetail holds detailed metadata and episode list for a TV season.
+ */
+export class TVSeasonDetail {
+    "tmdbId": number;
+    "seasonNumber": number;
+    "name": string;
+    "overview"?: string;
+    "airDate"?: string;
+    "posterPath"?: string;
+    "posterUrl"?: string;
+    "episodes": TVEpisode[];
+
+    /** Creates a new TVSeasonDetail instance. */
+    constructor($$source: Partial<TVSeasonDetail> = {}) {
+        if (!("tmdbId" in $$source)) {
+            this["tmdbId"] = 0;
+        }
+        if (!("seasonNumber" in $$source)) {
+            this["seasonNumber"] = 0;
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("episodes" in $$source)) {
+            this["episodes"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TVSeasonDetail instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TVSeasonDetail {
+        const $$createField7_0 = $$createType53;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("episodes" in $$parsedSource) {
+            $$parsedSource["episodes"] = $$createField7_0($$parsedSource["episodes"]);
+        }
+        return new TVSeasonDetail($$parsedSource as Partial<TVSeasonDetail>);
+    }
+}
+
+/**
+ * WatchProviderAvailability describes region-specific TMDB availability metadata.
+ * NOTE: Availability metadata is NOT a playback API.
+ */
+export class WatchProviderAvailability {
+    "providerId": number;
+    "providerName": string;
+    "logoPath": string;
+    "logoUrl"?: string;
+
+    /**
+     * "flatrate", "rent", "buy", "free", "ads"
+     */
+    "offerType": string;
+
+    /** Creates a new WatchProviderAvailability instance. */
+    constructor($$source: Partial<WatchProviderAvailability> = {}) {
+        if (!("providerId" in $$source)) {
+            this["providerId"] = 0;
+        }
+        if (!("providerName" in $$source)) {
+            this["providerName"] = "";
+        }
+        if (!("logoPath" in $$source)) {
+            this["logoPath"] = "";
+        }
+        if (!("offerType" in $$source)) {
+            this["offerType"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new WatchProviderAvailability instance from a string or object.
+     */
+    static createFrom($$source: any = {}): WatchProviderAvailability {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new WatchProviderAvailability($$parsedSource as Partial<WatchProviderAvailability>);
+    }
+}
+
 // Private type creation functions
 const $$createType0 = BluetoothDevice.createFrom;
 const $$createType1 = $Create.Array($$createType0);
-const $$createType2 = DisplaySettings.createFrom;
-const $$createType3 = PersonalizationSettings.createFrom;
-const $$createType4 = $Create.Array($Create.Any);
-const $$createType5 = $Create.Map($Create.Any, $$createType4);
-const $$createType6 = InputDeviceInfo.createFrom;
-const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = NetworkStatus.createFrom;
+const $$createType2 = SyncStatus.createFrom;
+const $$createType3 = Breadcrumb.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = FileEntry.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = $Create.Array($Create.Any);
+const $$createType8 = $Create.Array($Create.Any);
+const $$createType9 = DiscoveryTTLs.createFrom;
+const $$createType10 = SubtitleTrack.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = Media.createFrom;
+const $$createType13 = $Create.Array($$createType12);
+const $$createType14 = DisplaySettings.createFrom;
+const $$createType15 = PersonalizationSettings.createFrom;
+const $$createType16 = FileManagerSettings.createFrom;
+const $$createType17 = IPTVSettings.createFrom;
+const $$createType18 = DiscoverySettings.createFrom;
+const $$createType19 = SavedSource.createFrom;
+const $$createType20 = $Create.Array($$createType19);
+const $$createType21 = $Create.Map($Create.Any, $Create.Any);
+const $$createType22 = $Create.Map($Create.Any, $$createType7);
+const $$createType23 = HeroSelection.createFrom;
+const $$createType24 = HomepageSection.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = Genre.createFrom;
+const $$createType27 = $Create.Array($$createType26);
+const $$createType28 = StreamingProvider.createFrom;
+const $$createType29 = $Create.Array($$createType28);
+const $$createType30 = $Create.Nullable($$createType28);
+const $$createType31 = IPTVProgramme.createFrom;
+const $$createType32 = $Create.Nullable($$createType31);
+const $$createType33 = IPTVChannel.createFrom;
+const $$createType34 = $Create.Array($$createType33);
+const $$createType35 = IndexedFolder.createFrom;
+const $$createType36 = $Create.Array($$createType35);
+const $$createType37 = IndexedMediaItem.createFrom;
+const $$createType38 = $Create.Array($$createType37);
+const $$createType39 = SeasonSummary.createFrom;
+const $$createType40 = $Create.Array($$createType39);
+const $$createType41 = MediaCollection.createFrom;
+const $$createType42 = $Create.Nullable($$createType41);
+const $$createType43 = MediaCastMember.createFrom;
+const $$createType44 = $Create.Array($$createType43);
+const $$createType45 = WatchProviderAvailability.createFrom;
+const $$createType46 = $Create.Array($$createType45);
+const $$createType47 = NativePlayerOption.createFrom;
+const $$createType48 = $Create.Array($$createType47);
+const $$createType49 = InputDeviceInfo.createFrom;
+const $$createType50 = $Create.Array($$createType49);
+const $$createType51 = NetworkStatus.createFrom;
+const $$createType52 = TVEpisode.createFrom;
+const $$createType53 = $Create.Array($$createType52);

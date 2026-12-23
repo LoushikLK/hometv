@@ -44,9 +44,11 @@ if [ ! -f "$BINARY_SRC" ]; then
   exit 1
 fi
 
-echo "==> Installing system dependencies (Kodi, Chromium, BlueZ, Audio, Openbox)..."
+echo "==> Installing system dependencies (MPV, FFmpeg, Kodi, Chromium, BlueZ, Audio, Openbox)..."
 apt-get update
 apt-get install -y \
+  mpv \
+  ffmpeg \
   kodi \
   chromium \
   bluez \

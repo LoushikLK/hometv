@@ -13,10 +13,12 @@ import * as backend$0 from "../../../../../hometv/backend/models.js";
 function configure() {
     Object.freeze(Object.assign($Create.Events, {
         "hometv:app-exited": $$createType0,
+        "hometv:fileop-progress": $$createType1,
     }));
 }
 
 // Private type creation functions
 const $$createType0 = backend$0.AppExitEvent.createFrom;
+const $$createType1 = backend$0.FileOpProgress.createFrom;
 
 configure();

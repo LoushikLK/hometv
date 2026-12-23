@@ -4,6 +4,7 @@ import (
 	"embed"
 	"io/fs"
 	"log"
+	"runtime"
 
 	"hometv/backend"
 
@@ -14,8 +15,9 @@ import (
 var assets embed.FS
 
 func init() {
-	// Register custom event for Wails v3 binding generation and typed event delivery.
+	// Register custom events for Wails v3 binding generation and typed event delivery.
 	application.RegisterEvent[backend.AppExitEvent]("hometv:app-exited")
+	application.RegisterEvent[backend.FileOpProgress]("hometv:fileop-progress")
 }
 
 func main() {
@@ -40,7 +42,7 @@ func main() {
 		},
 	})
 
-	mainWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	winOpts := application.WebviewWindowOptions{
 		Title:            "HomeTV",
 		Width:            1920,
 		Height:           1080,
@@ -53,7 +55,18 @@ func main() {
 		Linux: application.LinuxWindow{
 			WebviewGpuPolicy: application.WebviewGpuPolicyOnDemand,
 		},
-	})
+	}
+	if runtime.GOOS != "linux" {
+		// Use a resizable normal window on macOS/Windows dev machines so smaller logical screens aren't cropped.
+		winOpts.Width = 1280
+		winOpts.Height = 800
+		winOpts.MinWidth = 960
+		winOpts.MinHeight = 600
+		winOpts.StartState = application.WindowStateNormal
+		winOpts.Frameless = false
+	}
+
+	mainWindow := app.Window.NewWithOptions(winOpts)
 
 	homeTVService.AttachRuntime(app, mainWindow)
 

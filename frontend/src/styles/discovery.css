@@ -1,0 +1,917 @@
+/* HomeTV OS — TMDB Content Discovery Styles (1080p & 4K TV Optimized) */
+
+.discovery-offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFE09A;
+  background: rgba(247, 185, 85, 0.14);
+  border: 1px solid rgba(247, 185, 85, 0.34);
+  align-self: flex-start;
+}
+
+.discovery-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F7B955;
+}
+
+.discovery-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(108, 140, 255, 0.12);
+  border: 1px solid rgba(108, 140, 255, 0.28);
+}
+
+.hero-logo-img {
+  max-height: clamp(58px, 8.5vh, 116px);
+  max-width: min(460px, 62%);
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.72));
+}
+
+/* Enhanced Full-Bleed Overflow TV Cinematic Hero Banner */
+.home-hero-slot {
+  position: relative;
+  z-index: 0;
+}
+
+.home-content-above-hero {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-section.discovery-tv-hero {
+  position: relative;
+  width: calc(100% + var(--safe-x) * 2);
+  margin-top: calc((var(--topbar-height) + 18px) * -1);
+  margin-left: calc(var(--safe-x) * -1);
+  margin-right: calc(var(--safe-x) * -1);
+  margin-bottom: calc(clamp(40px, 6vh, 68px) * -1);
+  min-height: clamp(520px, 72vh, 760px);
+  padding: calc(var(--topbar-height) + 52px) var(--safe-x) clamp(84px, 11vh, 120px);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: var(--bg-primary);
+  align-items: flex-end;
+}
+
+.hero-section.discovery-tv-hero .hero-artwork {
+  object-position: center 18%;
+}
+
+.hero-section.discovery-tv-hero .hero-backdrop-wrap {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+}
+
+.hero-section.discovery-tv-hero .hero-artwork.is-active {
+  animation: heroKenBurns 18s ease-out forwards;
+}
+
+@keyframes heroKenBurns {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.055); }
+}
+
+.hero-section.discovery-tv-hero .hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(11, 14, 20, 0.52) 0%, rgba(11, 14, 20, 0.04) 20%, rgba(11, 14, 20, 0.08) 65%, rgba(11, 14, 20, 0.84) 88%, var(--bg-primary) 100%),
+    linear-gradient(90deg, rgba(11, 14, 20, 0.92) 0%, rgba(11, 14, 20, 0.62) 38%, rgba(11, 14, 20, 0.04) 74%, rgba(11, 14, 20, 0.14) 100%);
+}
+
+/* Keep top of faces/titles visible inside horizontal 16:9 cards */
+.home-content-above-hero .media-poster img {
+  object-position: center 20%;
+}
+
+.hero-section.discovery-tv-hero .hero-content {
+  max-width: min(680px, 56vw);
+  padding-bottom: 10px;
+}
+
+.hero-section.discovery-tv-hero .hero-description {
+  font-size: clamp(14px, 1.05vw, 18px);
+  line-height: 1.5;
+  max-width: 56ch;
+  -webkit-line-clamp: 3;
+}
+
+.hero-nav-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.hero-arrow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  background: rgba(11, 14, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.hero-arrow-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hero-counter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+.hero-section.is-paused .hero-artwork.is-active {
+  animation-play-state: paused;
+}
+
+.discovery-provider-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.discovery-provider-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.discovery-provider-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 4px 12px;
+}
+
+.provider-chip-card {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.provider-chip-card.active {
+  border-color: rgba(108, 140, 255, 0.65);
+  background: rgba(108, 140, 255, 0.18);
+}
+
+.provider-chip-card img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.discovery-meta-disclaimer {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.media-type-pill {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(108, 140, 255, 0.24);
+  color: #DCE6FF;
+  border: 1px solid rgba(108, 140, 255, 0.42);
+}
+
+/* Loading Skeletons */
+.skeleton-hero {
+  width: calc(100% + var(--safe-x) * 2);
+  margin-top: calc((var(--topbar-height) + 18px) * -1);
+  margin-left: calc(var(--safe-x) * -1);
+  margin-right: calc(var(--safe-x) * -1);
+  margin-bottom: calc(clamp(76px, 11vh, 120px) * -1);
+  min-height: clamp(500px, 68vh, 720px);
+  border-radius: 0;
+  background: linear-gradient(110deg, rgba(255,255,255,0.04) 8%, rgba(255,255,255,0.09) 18%, rgba(255,255,255,0.04) 33%);
+  background-size: 200% 100%;
+  animation: discoveryShimmer 1.4s linear infinite;
+}
+
+.skeleton-rail-row {
+  display: flex;
+  gap: clamp(14px, 1.25vw, 22px);
+  overflow: hidden;
+}
+
+.skeleton-poster {
+  flex: 0 0 clamp(245px, 19.5vw, 336px);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: linear-gradient(110deg, rgba(255,255,255,0.04) 8%, rgba(255,255,255,0.09) 18%, rgba(255,255,255,0.04) 33%);
+  background-size: 200% 100%;
+  animation: discoveryShimmer 1.4s linear infinite;
+}
+
+@keyframes discoveryShimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+.detail-providers-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.detail-provider-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.detail-provider-pill img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+/* =====================================================================
+   BingeAPI Embedded Streaming Player & Server/Episode Drawers
+   ===================================================================== */
+
+.player-embed-stage {
+  background: #05070B;
+}
+
+.player-embed-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  z-index: 1;
+}
+
+.player-embed-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070B;
+  transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+.player-embed-loading.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.player-embed-loading-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+}
+
+.player-embed-loading-title {
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 700;
+  color: var(--text-primary);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+}
+
+.player-embed-loading-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.player-hud-embed {
+  z-index: 4;
+  justify-content: flex-start;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.42) 55%, transparent 100%);
+  padding: clamp(18px, 2.5vh, 30px) clamp(20px, 3vw, 44px);
+  transition: opacity 240ms ease;
+}
+
+.player-hud-embed.is-hidden {
+  opacity: 0;
+}
+
+.player-hud-embed-top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.player-embed-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.player-embed-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+/* Episodes Drawer */
+.player-drawer {
+  position: absolute;
+  left: clamp(16px, 3vw, 48px);
+  right: clamp(16px, 3vw, 48px);
+  bottom: clamp(16px, 3vh, 36px);
+  max-height: 62vh;
+  overflow-y: auto;
+  z-index: 6;
+  padding: clamp(18px, 2.2vw, 28px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 24, 0.94);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.player-drawer.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.player-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.player-drawer-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* TV Episode Switcher inside Drawer */
+.player-ep-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.player-ep-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.player-ep-label {
+  width: 72px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.player-ep-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-ep-value {
+  min-width: 34px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-ep-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.player-ep-quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.player-ep-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* Detail Modal Stream Controls */
+.detail-stream-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.detail-ep-selector,
+.detail-server-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-ctrl-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.detail-select,
+.detail-ep-input {
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(16, 22, 34, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.detail-ep-input {
+  width: 68px;
+  text-align: center;
+}
+
+.detail-select:focus,
+.detail-ep-input:focus {
+  outline: none;
+  border-color: rgba(108, 140, 255, 0.72);
+  box-shadow: 0 0 0 2px rgba(108, 140, 255, 0.22);
+}
+
+/* Low-effects mode compatibility */
+body.low-effects .player-drawer {
+  backdrop-filter: none;
+  background: rgba(12, 16, 24, 0.98);
+}
+
+/* =====================================================================
+   Full-Page Cinematic Movie & TV Show Detail View
+   ===================================================================== */
+
+.media-detail-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: var(--bg-primary);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.media-detail-layer.open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.mdp-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.mdp-backdrop-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mdp-backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: saturate(1.05) brightness(0.62);
+}
+
+.mdp-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 14, 20, 0.56) 0%, rgba(11, 14, 20, 0.34) 24%, rgba(11, 14, 20, 0.84) 56%, rgba(11, 14, 20, 0.96) 100%),
+    linear-gradient(90deg, rgba(11, 14, 20, 0.86) 0%, rgba(11, 14, 20, 0.42) 55%, rgba(11, 14, 20, 0.6) 100%);
+}
+
+.mdp-inner {
+  position: relative;
+  z-index: 1;
+  padding: clamp(20px, 3vh, 36px) clamp(24px, 4vw, 64px) clamp(48px, 6vh, 80px);
+  max-width: 1520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(26px, 3.4vh, 42px);
+}
+
+.mdp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mdp-back-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.mdp-hero {
+  padding-top: clamp(18px, 3vh, 48px);
+}
+
+.mdp-hero-content {
+  max-width: min(760px, 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mdp-logo-img {
+  max-height: clamp(64px, 9.5vh, 130px);
+  max-width: min(460px, 75%);
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.72));
+}
+
+.mdp-title {
+  margin: 0;
+  font-size: clamp(32px, 3.8vw, 56px);
+  font-weight: 800;
+  line-height: 1.06;
+  color: var(--text-primary);
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+}
+
+.mdp-tagline {
+  margin: 0;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.mdp-overview {
+  margin: 0;
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.56;
+  color: rgba(242, 246, 255, 0.88);
+  max-width: 66ch;
+}
+
+.mdp-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.mdp-play-btn {
+  padding: 12px 26px;
+  font-size: 15px;
+}
+
+.mdp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Episodes Section (TV Shows) */
+.mdp-episodes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mdp-episodes-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mdp-season-select {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mdp-season-select option {
+  background: #121722;
+  color: var(--text-primary);
+}
+
+.mdp-ep-search-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+}
+
+.mdp-ep-search {
+  width: clamp(130px, 14vw, 210px);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.mdp-sort-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mdp-episodes-panel {
+  border-radius: 20px;
+  background: rgba(18, 20, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mdp-episodes-loading,
+.mdp-episodes-empty {
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.mdp-episode-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 26px);
+  width: 100%;
+  text-align: left;
+  padding: clamp(14px, 1.6vw, 20px) clamp(16px, 2vw, 24px);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.mdp-episode-row:last-child {
+  border-bottom: 0;
+}
+
+.mdp-episode-row:hover,
+.mdp-episode-row.focused {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.mdp-episode-row.is-up-next {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.mdp-episode-still {
+  position: relative;
+  flex: 0 0 clamp(150px, 15vw, 224px);
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mdp-episode-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mdp-episode-play-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.36);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.mdp-episode-row:hover .mdp-episode-play-icon,
+.mdp-episode-row.focused .mdp-episode-play-icon {
+  opacity: 1;
+}
+
+.mdp-episode-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mdp-episode-title {
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mdp-episode-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.mdp-upnext-badge {
+  font-weight: 700;
+  color: #fff;
+}
+
+.mdp-episode-overview {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: rgba(220, 228, 242, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Cast Row (Circular Portraits) */
+.mdp-cast-row {
+  display: flex;
+  gap: clamp(16px, 1.6vw, 24px);
+  overflow-x: auto;
+  padding: 6px 2px 12px;
+}
+
+.mdp-cast-card {
+  flex: 0 0 clamp(96px, 8.5vw, 124px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.mdp-cast-avatar {
+  width: clamp(82px, 7vw, 108px);
+  height: clamp(82px, 7vw, 108px);
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.mdp-cast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.mdp-cast-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.mdp-cast-role {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-card.is-current-part {
+  border-color: rgba(108, 140, 255, 0.72);
+  box-shadow: 0 0 0 2px rgba(108, 140, 255, 0.3);
+}
+
+body.low-effects .mdp-episodes-panel {
+  backdrop-filter: none;
+  background: rgba(16, 18, 26, 0.96);
+}

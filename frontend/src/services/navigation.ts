@@ -8,9 +8,13 @@ export type NavAction =
   | 'select'
   | 'back'
   | 'home'
+  | 'contextMenu'
+  | 'selectToggle'
   | 'playPause'
   | 'nextTrack'
   | 'prevTrack'
+  | 'rewind'
+  | 'fastForward'
   | 'volumeUp'
   | 'volumeDown'
   | 'volumeMute';
@@ -23,9 +27,13 @@ export const DEFAULT_KEYMAP: Record<NavAction, string[]> = {
   select: ['Enter', 'NumpadEnter', 'Select'],
   back: ['Escape', 'Backspace', 'BrowserBack', 'GoBack'],
   home: ['Home', 'BrowserHome'],
+  contextMenu: ['ContextMenu', 'm', 'M', 'F2', 'Info'],
+  selectToggle: [' '],
   playPause: ['MediaPlayPause', 'MediaPlay', 'MediaPause'],
   nextTrack: ['MediaNextTrack'],
   prevTrack: ['MediaPreviousTrack'],
+  rewind: ['MediaRewind'],
+  fastForward: ['MediaFastForward'],
   volumeUp: ['AudioVolumeUp', 'VolumeUp'],
   volumeDown: ['AudioVolumeDown', 'VolumeDown'],
   volumeMute: ['AudioVolumeMute', 'VolumeMute'],
@@ -40,6 +48,8 @@ export interface RawKeyInfo {
 export interface NavigationHandlers {
   onBack?: (() => void) | null;
   onHome?: (() => void) | null;
+  onContextMenu?: (() => void) | null;
+  onSelectToggle?: (() => void) | null;
   onMediaKey?: ((action: NavAction) => void) | null;
   onVolumeKey?: ((action: NavAction) => void) | null;
   onRawKey?: ((info: RawKeyInfo) => void) | null;
@@ -94,6 +104,18 @@ class NavigationManager {
 
   setRawKeyListener(fn: ((info: RawKeyInfo) => void) | null): void {
     this.handlers.onRawKey = fn;
+  }
+
+  setContextHandlers(fns: {
+    onContextMenu?: (() => void) | null;
+    onSelectToggle?: (() => void) | null;
+  }): void {
+    if ('onContextMenu' in fns) this.handlers.onContextMenu = fns.onContextMenu;
+    if ('onSelectToggle' in fns) this.handlers.onSelectToggle = fns.onSelectToggle;
+  }
+
+  getCurrentElement(): HTMLElement | null {
+    return this.currentElement;
   }
 
   private _activeRoot(): ParentNode {
@@ -151,11 +173,20 @@ class NavigationManager {
     }
 
     if (scroll) {
-      el.scrollIntoView({
-        behavior: document.body.classList.contains('low-effects') ? 'auto' : 'smooth',
-        block: 'nearest',
-        inline: 'nearest',
-      });
+      const behavior: ScrollBehavior = document.body.classList.contains('low-effects') ? 'auto' : 'smooth';
+      const gid = groupEl ? groupEl.getAttribute('data-focus-group') : null;
+      const vp = document.getElementById('main-viewport');
+
+      // When moving back up to the hero banner, gently restore the top frame
+      if (gid === 'hero-actions' && vp && this.scopeStack.length === 0) {
+        vp.scrollTo({ top: 0, behavior });
+      } else {
+        el.scrollIntoView({
+          behavior,
+          block: 'nearest',
+          inline: groupEl && groupEl.getAttribute('data-focus-axis') === 'horizontal' ? 'center' : 'nearest',
+        });
+      }
     }
     return true;
   }
@@ -229,6 +260,13 @@ class NavigationManager {
     const action = this._matchAction(e.key, e.code);
     if (!action) return;
 
+    // Never hijack typing keys inside text inputs/textareas
+    const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+    const isTypingTarget = tag === 'input' || tag === 'textarea';
+    if (isTypingTarget && (action === 'selectToggle' || action === 'contextMenu' || (action === 'back' && e.key === 'Backspace'))) {
+      return;
+    }
+
     e.preventDefault();
     e.stopPropagation();
 
@@ -254,9 +292,17 @@ class NavigationManager {
       case 'home':
         this.handlers.onHome?.();
         break;
+      case 'contextMenu':
+        this.handlers.onContextMenu?.();
+        break;
+      case 'selectToggle':
+        this.handlers.onSelectToggle?.();
+        break;
       case 'playPause':
       case 'nextTrack':
       case 'prevTrack':
+      case 'rewind':
+      case 'fastForward':
         this.handlers.onMediaKey?.(action);
         break;
       case 'volumeUp':
@@ -314,6 +360,18 @@ class NavigationManager {
     const nextIdx = itemIndex + delta;
     if (nextIdx >= 0 && nextIdx < group.items.length) {
       this.focusElement(group.items[nextIdx]);
+      return;
+    }
+
+    // D-pad Left from the first item of a content row focuses the vertical sidebar
+    if (delta === -1 && this.scopeStack.length === 0 && group.id !== 'sidebar' && group.id !== 'top-bar') {
+      const sidebarGroup = groups.find((g) => g.id === 'sidebar');
+      if (sidebarGroup && sidebarGroup.items.length > 0) {
+        const activeBtn = sidebarGroup.items.find((el) => el.classList.contains('active'));
+        const remembered = this.groupMemory.get('sidebar');
+        const target = (activeBtn) || (remembered && sidebarGroup.items.includes(remembered) ? remembered : sidebarGroup.items[0]);
+        this.focusElement(target, { scroll: false });
+      }
     }
   }
 

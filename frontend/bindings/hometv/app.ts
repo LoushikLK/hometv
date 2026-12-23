@@ -18,10 +18,44 @@ import * as application$0 from "../github.com/wailsapp/wails/v3/pkg/application/
 import * as backend$0 from "./backend/models.js";
 
 /**
+ * AddCustomSource saves a pinned custom folder or network/server source.
+ */
+export function AddCustomSource(name: string, kind: string, rawPath: string, readOnly: boolean): $CancellablePromise<backend$0.MediaSource> {
+    return $Call.ByID(456657906, name, kind, rawPath, readOnly).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * AttachRuntime binds the Wails v3 application and primary window references.
  */
 export function AttachRuntime(app: application$0.App | null, win: application$0.WebviewWindow | null): $CancellablePromise<void> {
     return $Call.ByID(1359542064, app, win);
+}
+
+/**
+ * CopyEntries copies files/folders into dstDir with the requested conflict policy.
+ */
+export function CopyEntries(srcPaths: string[], dstDir: string, conflictPolicy: string): $CancellablePromise<backend$0.FileOpResult> {
+    return $Call.ByID(1087666964, srcPaths, dstDir, conflictPolicy).then(($result: any) => {
+        return $$createType1($result);
+    });
+}
+
+/**
+ * CreateFolder creates a new folder inside parentPath.
+ */
+export function CreateFolder(parentPath: string, name: string): $CancellablePromise<string> {
+    return $Call.ByID(1403526973, parentPath, name);
+}
+
+/**
+ * DeleteEntries moves items to OS Trash by default, or deletes permanently when requested.
+ */
+export function DeleteEntries(paths: string[], permanent: boolean, confirmed: boolean): $CancellablePromise<backend$0.FileOpResult> {
+    return $Call.ByID(3991329178, paths, permanent, confirmed).then(($result: any) => {
+        return $$createType1($result);
+    });
 }
 
 /**
@@ -33,11 +67,29 @@ export function ExitToDesktop(confirmed: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * FindSidecarSubtitles discovers .vtt/.srt files matching a video file.
+ */
+export function FindSidecarSubtitles(videoPath: string): $CancellablePromise<backend$0.SubtitleTrack[]> {
+    return $Call.ByID(1810325598, videoPath).then(($result: any) => {
+        return $$createType3($result);
+    });
+}
+
+/**
+ * GetAiringTodayTVShows returns TV shows airing today.
+ */
+export function GetAiringTodayTVShows(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(2682769272, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
  * GetAudioStatus returns active PulseAudio/PipeWire/ALSA volume and mute state.
  */
 export function GetAudioStatus(): $CancellablePromise<backend$0.AudioStatus> {
     return $Call.ByID(3800571677).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType5($result);
     });
 }
 
@@ -46,7 +98,52 @@ export function GetAudioStatus(): $CancellablePromise<backend$0.AudioStatus> {
  */
 export function GetBluetoothStatus(): $CancellablePromise<backend$0.BluetoothStatus> {
     return $Call.ByID(2967848409).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType6($result);
+    });
+}
+
+/**
+ * GetCacheStatus returns local SQLite and image cache statistics.
+ */
+export function GetCacheStatus(): $CancellablePromise<backend$0.CacheStatus> {
+    return $Call.ByID(194006037).then(($result: any) => {
+        return $$createType7($result);
+    });
+}
+
+/**
+ * GetCollectionDetails returns all movies belonging to a TMDB collection (Part 1, Part 2, etc.).
+ */
+export function GetCollectionDetails(collectionID: number): $CancellablePromise<backend$0.MediaCollection> {
+    return $Call.ByID(2124977479, collectionID).then(($result: any) => {
+        return $$createType8($result);
+    });
+}
+
+/**
+ * GetDiscoverySettings returns user-configurable TMDB discovery settings.
+ */
+export function GetDiscoverySettings(): $CancellablePromise<backend$0.DiscoverySettings> {
+    return $Call.ByID(2101385490).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
+/**
+ * GetEntryDetails returns metadata and sidecar subtitles for an entry.
+ */
+export function GetEntryDetails(path: string): $CancellablePromise<backend$0.EntryDetails> {
+    return $Call.ByID(3348792257, path).then(($result: any) => {
+        return $$createType10($result);
+    });
+}
+
+/**
+ * GetHeroBanner returns the daily cached hero banner selection.
+ */
+export function GetHeroBanner(): $CancellablePromise<backend$0.HeroSelection> {
+    return $Call.ByID(3917834845).then(($result: any) => {
+        return $$createType11($result);
     });
 }
 
@@ -55,8 +152,51 @@ export function GetBluetoothStatus(): $CancellablePromise<backend$0.BluetoothSta
  */
 export function GetHomeTVSettings(): $CancellablePromise<backend$0.HomeTVSettings> {
     return $Call.ByID(324143031).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType12($result);
     });
+}
+
+/**
+ * GetHomepage returns the cached/data-driven homepage immediately and refreshes stale sections in background.
+ */
+export function GetHomepage(): $CancellablePromise<backend$0.HomepagePayload> {
+    return $Call.ByID(1754313215).then(($result: any) => {
+        return $$createType13($result);
+    });
+}
+
+/**
+ * GetIPTVChannelEPG returns upcoming XMLTV programmes for a specific channel.
+ */
+export function GetIPTVChannelEPG(tvgID: string, limit: number): $CancellablePromise<backend$0.IPTVProgramme[]> {
+    return $Call.ByID(2420231211, tvgID, limit).then(($result: any) => {
+        return $$createType15($result);
+    });
+}
+
+/**
+ * GetIPTVGroups returns sorted IPTV category groups with counts.
+ */
+export function GetIPTVGroups(): $CancellablePromise<backend$0.IPTVGroup[]> {
+    return $Call.ByID(1075749744).then(($result: any) => {
+        return $$createType17($result);
+    });
+}
+
+/**
+ * GetIPTVStatus returns current IPTV playlist and EPG cache state.
+ */
+export function GetIPTVStatus(): $CancellablePromise<backend$0.IPTVStatus> {
+    return $Call.ByID(225226594).then(($result: any) => {
+        return $$createType18($result);
+    });
+}
+
+/**
+ * GetImageViewURL returns a tokenized URL for displaying any image format (converting HEIC/TIFF/AVIF).
+ */
+export function GetImageViewURL(path: string): $CancellablePromise<string> {
+    return $Call.ByID(223804678, path);
 }
 
 /**
@@ -64,6 +204,112 @@ export function GetHomeTVSettings(): $CancellablePromise<backend$0.HomeTVSetting
  */
 export function GetInstalledApps(): $CancellablePromise<backend$0.AppEntry[]> {
     return $Call.ByID(2510770099).then(($result: any) => {
+        return $$createType20($result);
+    });
+}
+
+/**
+ * GetMediaServerInfo returns the loopback media server base URL and session token.
+ */
+export function GetMediaServerInfo(): $CancellablePromise<backend$0.MediaServerInfo> {
+    return $Call.ByID(3581194310).then(($result: any) => {
+        return $$createType21($result);
+    });
+}
+
+/**
+ * GetMediaSources returns all user folders, mounted partitions/USB drives, and saved custom/network sources.
+ */
+export function GetMediaSources(): $CancellablePromise<backend$0.MediaSource[]> {
+    return $Call.ByID(2284877677).then(($result: any) => {
+        return $$createType22($result);
+    });
+}
+
+/**
+ * GetMediaURL returns a tokenized streaming URL for a validated local media file.
+ */
+export function GetMediaURL(path: string): $CancellablePromise<string> {
+    return $Call.ByID(862558466, path);
+}
+
+/**
+ * GetMovieDetails returns normalized movie details including cast, watch provider metadata, and similar items.
+ */
+export function GetMovieDetails(tmdbID: number): $CancellablePromise<backend$0.MediaDetail> {
+    return $Call.ByID(4245059117, tmdbID).then(($result: any) => {
+        return $$createType23($result);
+    });
+}
+
+/**
+ * GetMovieGenres returns dynamically cached TMDB movie genres.
+ */
+export function GetMovieGenres(): $CancellablePromise<backend$0.Genre[]> {
+    return $Call.ByID(3555041169).then(($result: any) => {
+        return $$createType25($result);
+    });
+}
+
+/**
+ * GetMoviesByGenre returns movies for the given TMDB genre ID.
+ */
+export function GetMoviesByGenre(genreID: number, page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(865085990, genreID, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetMoviesByProvider returns movies available on a provider in the given region.
+ */
+export function GetMoviesByProvider(providerID: number, region: string, page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(527227074, providerID, region, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetNowPlayingMovies returns movies currently in theaters.
+ */
+export function GetNowPlayingMovies(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(135045912, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetOnTheAirTVShows returns currently airing TV shows.
+ */
+export function GetOnTheAirTVShows(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(1430476937, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetPlayerCapabilities returns which playback engines (ffmpeg, mpv, vlc, iina) are installed.
+ */
+export function GetPlayerCapabilities(): $CancellablePromise<backend$0.PlayerCapabilities> {
+    return $Call.ByID(3199665952).then(($result: any) => {
+        return $$createType26($result);
+    });
+}
+
+/**
+ * GetPopularMovies returns popular movies (page 1 default).
+ */
+export function GetPopularMovies(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(2129957817, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetPopularTVShows returns popular TV shows.
+ */
+export function GetPopularTVShows(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(948635532, page).then(($result: any) => {
         return $$createType4($result);
     });
 }
@@ -73,8 +319,49 @@ export function GetInstalledApps(): $CancellablePromise<backend$0.AppEntry[]> {
  */
 export function GetRemoteStatus(): $CancellablePromise<backend$0.RemoteStatus> {
     return $Call.ByID(1449443559).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType27($result);
     });
+}
+
+/**
+ * GetSimilarMovies returns movies similar to the specified TMDB ID.
+ */
+export function GetSimilarMovies(tmdbID: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(2085630073, tmdbID).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetSimilarTVShows returns TV shows similar to the specified TMDB ID.
+ */
+export function GetSimilarTVShows(tmdbID: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(1572063820, tmdbID).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetStreamProxyURL returns a tokenized loopback proxy URL for IPTV/HLS streams (bypasses CORS).
+ */
+export function GetStreamProxyURL(rawStreamURL: string): $CancellablePromise<string> {
+    return $Call.ByID(3159106058, rawStreamURL);
+}
+
+/**
+ * GetStreamingProviders returns region-specific OTT providers from TMDB.
+ */
+export function GetStreamingProviders(mediaType: string, region: string): $CancellablePromise<backend$0.StreamingProvider[]> {
+    return $Call.ByID(171208441, mediaType, region).then(($result: any) => {
+        return $$createType29($result);
+    });
+}
+
+/**
+ * GetSubtitleURL returns a tokenized WebVTT URL for a validated subtitle file.
+ */
+export function GetSubtitleURL(path: string): $CancellablePromise<string> {
+    return $Call.ByID(3237597444, path);
 }
 
 /**
@@ -82,7 +369,120 @@ export function GetRemoteStatus(): $CancellablePromise<backend$0.RemoteStatus> {
  */
 export function GetSystemStatus(): $CancellablePromise<backend$0.SystemStatus> {
     return $Call.ByID(1366046352).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType30($result);
+    });
+}
+
+/**
+ * GetTVDetails returns normalized TV details including cast, watch provider metadata, and similar items.
+ */
+export function GetTVDetails(tmdbID: number): $CancellablePromise<backend$0.MediaDetail> {
+    return $Call.ByID(2296095093, tmdbID).then(($result: any) => {
+        return $$createType23($result);
+    });
+}
+
+/**
+ * GetTVGenres returns dynamically cached TMDB TV genres.
+ */
+export function GetTVGenres(): $CancellablePromise<backend$0.Genre[]> {
+    return $Call.ByID(3072433785).then(($result: any) => {
+        return $$createType25($result);
+    });
+}
+
+/**
+ * GetTVSeasonEpisodes returns detailed episodes (stills, runtimes, overviews) for a TV season.
+ */
+export function GetTVSeasonEpisodes(tmdbID: number, seasonNumber: number): $CancellablePromise<backend$0.TVSeasonDetail> {
+    return $Call.ByID(4087697814, tmdbID, seasonNumber).then(($result: any) => {
+        return $$createType31($result);
+    });
+}
+
+/**
+ * GetTVShowsByGenre returns TV shows for the given TMDB genre ID.
+ */
+export function GetTVShowsByGenre(genreID: number, page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(3601320171, genreID, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetTVShowsByProvider returns TV shows available on a provider in the given region.
+ */
+export function GetTVShowsByProvider(providerID: number, region: string, page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(2268919993, providerID, region, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetThumbURL returns a tokenized URL for a cached thumbnail preview of a local file or folder.
+ */
+export function GetThumbURL(path: string): $CancellablePromise<string> {
+    return $Call.ByID(3699027086, path);
+}
+
+/**
+ * GetTopRatedMovies returns top rated movies.
+ */
+export function GetTopRatedMovies(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(637614269, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetTopRatedTVShows returns top rated TV shows.
+ */
+export function GetTopRatedTVShows(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(3666428920, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetTranscodeURL returns a tokenized URL for ffmpeg on-the-fly MP4 remux/transcoding.
+ */
+export function GetTranscodeURL(path: string, startSec: number): $CancellablePromise<string> {
+    return $Call.ByID(1155504899, path, startSec);
+}
+
+/**
+ * GetTrendingMovies returns trending movies from cache/proxy.
+ */
+export function GetTrendingMovies(): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(1625619643).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetTrendingTVShows returns trending TV shows from cache/proxy.
+ */
+export function GetTrendingTVShows(): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(1436755250).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * GetUpcomingMovies returns upcoming movies.
+ */
+export function GetUpcomingMovies(page: number): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(1570857508, page).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * IndexLocalMedia scans connected local user/custom/removable folders for photos ("image") or music ("audio").
+ */
+export function IndexLocalMedia(category: string): $CancellablePromise<backend$0.LocalMediaIndex> {
+    return $Call.ByID(2251082722, category).then(($result: any) => {
+        return $$createType32($result);
     });
 }
 
@@ -108,6 +508,47 @@ export function LaunchKodi(): $CancellablePromise<void> {
 }
 
 /**
+ * ListDirectory lists a directory inside registered source roots.
+ */
+export function ListDirectory(path: string, showHidden: boolean, sortBy: string, sortDir: string, category: string): $CancellablePromise<backend$0.DirListing> {
+    return $Call.ByID(3882022436, path, showHidden, sortBy, sortDir, category).then(($result: any) => {
+        return $$createType33($result);
+    });
+}
+
+/**
+ * MoveEntries moves files/folders into dstDir with the requested conflict policy.
+ */
+export function MoveEntries(srcPaths: string[], dstDir: string, conflictPolicy: string): $CancellablePromise<backend$0.FileOpResult> {
+    return $Call.ByID(2869080516, srcPaths, dstDir, conflictPolicy).then(($result: any) => {
+        return $$createType1($result);
+    });
+}
+
+/**
+ * PlayWithNativePlayer launches a validated local file or stream URL fullscreen in mpv/vlc/iina.
+ */
+export function PlayWithNativePlayer(target: string, title: string, preferredPlayer: string, startSec: number): $CancellablePromise<string> {
+    return $Call.ByID(2894314917, target, title, preferredPlayer, startSec);
+}
+
+/**
+ * QueryIPTVChannels returns a filtered, paginated page of IPTV channels with live Now/Next EPG.
+ */
+export function QueryIPTVChannels(group: string, query: string, offset: number, limit: number): $CancellablePromise<backend$0.IPTVPage> {
+    return $Call.ByID(3109850052, group, query, offset, limit).then(($result: any) => {
+        return $$createType34($result);
+    });
+}
+
+/**
+ * ReadTextPreview reads a bounded preview of a text/nfo/md/srt file.
+ */
+export function ReadTextPreview(path: string, maxBytes: number): $CancellablePromise<string> {
+    return $Call.ByID(2918247370, path, maxBytes);
+}
+
+/**
  * RebootSystem reboots the Linux host when explicitly confirmed.
  */
 export function RebootSystem(confirmed: boolean): $CancellablePromise<void> {
@@ -115,12 +556,78 @@ export function RebootSystem(confirmed: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * RefreshHomepage forces a fresh sync of homepage sections, hero, genres, and providers.
+ */
+export function RefreshHomepage(): $CancellablePromise<backend$0.HomepagePayload> {
+    return $Call.ByID(1177766080).then(($result: any) => {
+        return $$createType13($result);
+    });
+}
+
+/**
+ * RefreshIPTV fetches or loads cached M3U playlist, metadata, and optional XMLTV EPG.
+ */
+export function RefreshIPTV(force: boolean): $CancellablePromise<backend$0.IPTVStatus> {
+    return $Call.ByID(4197690999, force).then(($result: any) => {
+        return $$createType18($result);
+    });
+}
+
+/**
+ * RemoveCustomSource removes a saved custom/network source definition.
+ */
+export function RemoveCustomSource(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2866189347, id);
+}
+
+/**
+ * RenameEntry renames a file or directory.
+ */
+export function RenameEntry(path: string, newName: string): $CancellablePromise<string> {
+    return $Call.ByID(470468005, path, newName);
+}
+
+/**
+ * SaveDiscoverySettings saves TMDB discovery settings and updates runtime clients.
+ */
+export function SaveDiscoverySettings(settings: backend$0.DiscoverySettings): $CancellablePromise<backend$0.DiscoverySettings> {
+    return $Call.ByID(2037623287, settings).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
+/**
  * SaveHomeTVSettings validates and persists HomeTV preferences.
  */
 export function SaveHomeTVSettings(settings: backend$0.HomeTVSettings): $CancellablePromise<backend$0.HomeTVSettings> {
     return $Call.ByID(949944496, settings).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType12($result);
     });
+}
+
+/**
+ * SaveIPTVSettings validates and saves playlist URL and optional XMLTV EPG URL.
+ */
+export function SaveIPTVSettings(playlistURL: string, epgURL: string): $CancellablePromise<backend$0.IPTVSettings> {
+    return $Call.ByID(308360822, playlistURL, epgURL).then(($result: any) => {
+        return $$createType35($result);
+    });
+}
+
+/**
+ * SearchMedia searches TMDB movies and TV shows via the stateless proxy with local caching.
+ */
+export function SearchMedia(query: string): $CancellablePromise<backend$0.PagedMedia> {
+    return $Call.ByID(3412437967, query).then(($result: any) => {
+        return $$createType4($result);
+    });
+}
+
+/**
+ * SendNativePlayerCommand sends playback control commands ("toggle-pause", "seek", "stop") to mpv.
+ */
+export function SendNativePlayerCommand(action: string, value: number): $CancellablePromise<void> {
+    return $Call.ByID(3659651526, action, value);
 }
 
 /**
@@ -128,7 +635,7 @@ export function SaveHomeTVSettings(settings: backend$0.HomeTVSettings): $Cancell
  */
 export function SetVolume(level: number): $CancellablePromise<backend$0.AudioStatus> {
     return $Call.ByID(1458705221, level).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType5($result);
     });
 }
 
@@ -140,19 +647,69 @@ export function ShutdownSystem(confirmed: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * StopNativePlayer closes any running native player started by HomeTV.
+ */
+export function StopNativePlayer(): $CancellablePromise<void> {
+    return $Call.ByID(2500415707);
+}
+
+/**
+ * ToggleIPTVFavorite pins or unpins a channel in persistent favorites.
+ */
+export function ToggleIPTVFavorite(channelID: string): $CancellablePromise<boolean> {
+    return $Call.ByID(2677259390, channelID);
+}
+
+/**
  * ToggleMute toggles the default audio sink mute state.
  */
 export function ToggleMute(): $CancellablePromise<backend$0.AudioStatus> {
     return $Call.ByID(232514796).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType5($result);
     });
 }
 
+/**
+ * UnmountSource safely unmounts a removable drive when explicitly confirmed.
+ */
+export function UnmountSource(sourceID: string, confirmed: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3127921974, sourceID, confirmed);
+}
+
 // Private type creation functions
-const $$createType0 = backend$0.AudioStatus.createFrom;
-const $$createType1 = backend$0.BluetoothStatus.createFrom;
-const $$createType2 = backend$0.HomeTVSettings.createFrom;
-const $$createType3 = backend$0.AppEntry.createFrom;
-const $$createType4 = $Create.Array($$createType3);
-const $$createType5 = backend$0.RemoteStatus.createFrom;
-const $$createType6 = backend$0.SystemStatus.createFrom;
+const $$createType0 = backend$0.MediaSource.createFrom;
+const $$createType1 = backend$0.FileOpResult.createFrom;
+const $$createType2 = backend$0.SubtitleTrack.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = backend$0.PagedMedia.createFrom;
+const $$createType5 = backend$0.AudioStatus.createFrom;
+const $$createType6 = backend$0.BluetoothStatus.createFrom;
+const $$createType7 = backend$0.CacheStatus.createFrom;
+const $$createType8 = backend$0.MediaCollection.createFrom;
+const $$createType9 = backend$0.DiscoverySettings.createFrom;
+const $$createType10 = backend$0.EntryDetails.createFrom;
+const $$createType11 = backend$0.HeroSelection.createFrom;
+const $$createType12 = backend$0.HomeTVSettings.createFrom;
+const $$createType13 = backend$0.HomepagePayload.createFrom;
+const $$createType14 = backend$0.IPTVProgramme.createFrom;
+const $$createType15 = $Create.Array($$createType14);
+const $$createType16 = backend$0.IPTVGroup.createFrom;
+const $$createType17 = $Create.Array($$createType16);
+const $$createType18 = backend$0.IPTVStatus.createFrom;
+const $$createType19 = backend$0.AppEntry.createFrom;
+const $$createType20 = $Create.Array($$createType19);
+const $$createType21 = backend$0.MediaServerInfo.createFrom;
+const $$createType22 = $Create.Array($$createType0);
+const $$createType23 = backend$0.MediaDetail.createFrom;
+const $$createType24 = backend$0.Genre.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = backend$0.PlayerCapabilities.createFrom;
+const $$createType27 = backend$0.RemoteStatus.createFrom;
+const $$createType28 = backend$0.StreamingProvider.createFrom;
+const $$createType29 = $Create.Array($$createType28);
+const $$createType30 = backend$0.SystemStatus.createFrom;
+const $$createType31 = backend$0.TVSeasonDetail.createFrom;
+const $$createType32 = backend$0.LocalMediaIndex.createFrom;
+const $$createType33 = backend$0.DirListing.createFrom;
+const $$createType34 = backend$0.IPTVPage.createFrom;
+const $$createType35 = backend$0.IPTVSettings.createFrom;

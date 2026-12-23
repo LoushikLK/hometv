@@ -1,12 +1,24 @@
-// HomeTV Frontend Application Entry Point (TypeScript)
-import { Backend, subscribeAppExited } from './services/backend';
+// HomeTV OS Application Entry Point (TypeScript)
+import { Backend, subscribeAppExited, subscribeFileOpProgress, subscribeNativePlayerState } from './services/backend';
 import { nav, type NavAction } from './services/navigation';
+import { renderSidebar } from './components/sidebar';
 import { renderNavbar, updateNavbarClock } from './components/navbar';
 import { closeDialog, isDialogOpen, openDialog, showConfirmDialog, showErrorDialog, showLaunchingDialog } from './components/dialog';
+import { closePlayer, dispatchPlayerMediaKey, handlePlayerBack, isPlayerOpen } from './components/player';
+import { closeImageViewer, isImageViewerOpen } from './components/image_viewer';
 import { showToast } from './components/toast';
+import { stopHeroAutoplay } from './components/hero';
+import { stopDiscoveryHeroTimer } from './components/discovery';
 import { renderHomeView } from './views/home';
+import { renderTVView } from './views/tv';
+import { renderMoviesView, renderShowsView } from './views/library';
+import { renderMusicView, renderPhotosView } from './views/media';
+import { cleanupSourcesContext, renderSourcesView, sourcesGoBack } from './views/sources';
 import { renderCategoryView } from './views/category';
+import { renderSearchView } from './views/search';
 import { renderSettingsView } from './views/settings';
+import { closeMediaDetailPage, isMediaDetailPageOpen } from './views/detail';
+import { USER_PROFILES } from './data/catalog';
 import type { AppEntry, HomeTVSettings, HomeTVState, RouteId, StatusOverlayKind } from './types';
 
 const DEFAULT_SETTINGS: HomeTVSettings = {
@@ -24,6 +36,7 @@ const state: HomeTVState = {
   route: 'home',
   apps: [],
   settings: structuredClone(DEFAULT_SETTINGS),
+  activeProfile: USER_PROFILES[0],
   status: {
     system: null,
     bluetooth: null,
@@ -32,6 +45,7 @@ const state: HomeTVState = {
   },
 };
 
+const sidebarContainer = (): HTMLElement | null => document.getElementById('sidebar-container');
 const navContainer = (): HTMLElement | null => document.getElementById('top-nav-container');
 const viewport = (): HTMLElement | null => document.getElementById('main-viewport');
 
@@ -64,8 +78,32 @@ async function init(): Promise<void> {
     nav.restoreFocus();
   });
 
+  subscribeFileOpProgress((p) => {
+    if (p.total > 0 && p.done < p.total && p.current) {
+      showToast(`${p.op.toUpperCase()} ${p.done + 1}/${p.total}: ${p.current}`);
+    }
+  });
+
+  subscribeNativePlayerState((ev) => {
+    if (ev.state === 'exited') {
+      if (ev.error) {
+        showToast(`${ev.player.toUpperCase()} closed (${ev.error})`, { type: 'error' });
+      } else {
+        showToast(`Returned from ${ev.player.toUpperCase()}`);
+      }
+      nav.restoreFocus();
+    }
+  });
+
   await refreshAllData();
   renderCurrentView({ focusTarget: 'main' });
+
+  const vp = viewport();
+  if (vp) {
+    vp.addEventListener('scroll', () => {
+      navContainer()?.classList.toggle('scrolled', vp.scrollTop > 28);
+    }, { passive: true });
+  }
 
   setInterval(updateNavbarClock, 15000);
 }
@@ -102,24 +140,36 @@ async function refreshAllData(): Promise<void> {
   if (audioRes.status === 'fulfilled') state.status.audio = audioRes.value;
   if (remoteRes.status === 'fulfilled') state.status.remote = remoteRes.value;
 
-  renderTopBar();
+  renderChrome();
 }
 
-function renderTopBar(): void {
+function renderChrome(): void {
+  renderSidebar(sidebarContainer(), {
+    activeRoute: state.route,
+    onNavigate: navigateTo,
+  });
+
   renderNavbar(navContainer(), {
     activeRoute: state.route,
+    activeProfile: state.activeProfile,
     status: state.status,
     onNavigate: navigateTo,
     onOpenStatusOverlay: openStatusOverlay,
-    onOpenPowerMenu: openPowerMenu,
+    onOpenProfileMenu: openProfileMenu,
   });
 }
 
 function navigateTo(route: RouteId): void {
+  if (isPlayerOpen()) closePlayer();
+  if (isImageViewerOpen()) closeImageViewer();
+  if (isMediaDetailPageOpen()) closeMediaDetailPage();
   if (isDialogOpen()) closeDialog();
+  if (state.route === 'sources' && route !== 'sources') {
+    cleanupSourcesContext();
+  }
   nav.setRawKeyListener(null);
   state.route = route;
-  renderTopBar();
+  renderChrome();
   renderCurrentView({ focusTarget: 'main' });
 }
 
@@ -127,52 +177,95 @@ function renderCurrentView({ focusTarget = 'main' }: { focusTarget?: 'main' | 'n
   const vp = viewport();
   if (!vp) return;
 
-  if (state.route === 'home') {
-    renderHomeView(vp, {
-      apps: state.apps,
-      settings: state.settings,
-      onLaunchApp: handleLaunchApp,
-    });
-  } else if (state.route === 'settings') {
-    renderSettingsView(vp, state, {
-      onSettingsChanged: async (next) => {
-        state.settings = await Backend.saveHomeTVSettings(next);
-        applySettings(state.settings);
-        showToast('Settings saved', { type: 'success' });
-      },
-      onRefreshStatus: async () => {
-        await refreshAllData();
-        renderCurrentView({ focusTarget: 'main' });
-        showToast('Status refreshed');
-      },
-      onLaunchApp: handleLaunchApp,
-    });
-  } else {
-    renderCategoryView(vp, {
-      route: state.route,
-      apps: state.apps,
-      onLaunchApp: handleLaunchApp,
-    });
+  if (state.route !== 'home') {
+    stopHeroAutoplay();
+    stopDiscoveryHeroTimer();
+  }
+
+  switch (state.route) {
+    case 'home':
+      renderHomeView(vp, { apps: state.apps, onLaunchApp: handleLaunchApp, onNavigate: navigateTo });
+      break;
+    case 'tv':
+      void renderTVView(vp, {
+        onLaunchKodi: () => {
+          const kodi = state.apps.find((a) => a.id === 'kodi');
+          if (kodi) void handleLaunchApp(kodi);
+          else showErrorDialog('Kodi Not Available', 'Install Kodi on Linux with: sudo apt install kodi');
+        },
+      });
+      break;
+    case 'movies':
+      renderMoviesView(vp, { apps: state.apps, onLaunchApp: handleLaunchApp });
+      break;
+    case 'shows':
+      renderShowsView(vp);
+      break;
+    case 'music':
+      void renderMusicView(vp, {
+        onOpenSources: () => navigateTo('sources'),
+      });
+      break;
+    case 'photos':
+      void renderPhotosView(vp, {
+        slideshowSeconds: state.settings.fileManager?.slideshowSeconds ?? 6,
+        onOpenSources: () => navigateTo('sources'),
+      });
+      break;
+    case 'sources':
+      void renderSourcesView(vp, {
+        settings: state.settings,
+        onSaveResume: (path, sec) => {
+          state.settings.resumePositions = { ...(state.settings.resumePositions || {}), [path]: Math.floor(sec) };
+          void Backend.saveHomeTVSettings(state.settings).catch(() => {});
+        },
+        onLaunchKodi: () => {
+          const kodi = state.apps.find((a) => a.id === 'kodi');
+          if (kodi) void handleLaunchApp(kodi);
+          else showErrorDialog('Kodi Not Available', 'Install Kodi on Linux with: sudo apt install kodi');
+        },
+      });
+      break;
+    case 'apps':
+      renderCategoryView(vp, { route: 'apps', apps: state.apps, onLaunchApp: handleLaunchApp });
+      break;
+    case 'search':
+      renderSearchView(vp, { apps: state.apps, onLaunchApp: handleLaunchApp, onNavigate: navigateTo });
+      break;
+    case 'settings':
+      renderSettingsView(vp, state, {
+        onSettingsChanged: async (next) => {
+          state.settings = await Backend.saveHomeTVSettings(next);
+          applySettings(state.settings);
+          showToast('Settings saved', { type: 'success' });
+        },
+        onRefreshStatus: async () => {
+          await refreshAllData();
+          renderCurrentView({ focusTarget: 'main' });
+          showToast('Status refreshed');
+        },
+        onLaunchApp: handleLaunchApp,
+      });
+      break;
   }
 
   vp.scrollTop = 0;
+  navContainer()?.classList.remove('scrolled');
 
   if (focusTarget === 'main') {
     if (!nav.focusFirst(vp)) {
-      const nc = navContainer();
-      if (nc) nav.focusFirst(nc);
+      const sb = sidebarContainer();
+      if (sb) nav.focusFirst(sb);
     }
   }
 }
 
 async function handleLaunchApp(app: AppEntry): Promise<void> {
   if (!app) return;
-
   if (app.id === 'settings') {
     navigateTo('settings');
     return;
   }
-
   if (!app.installed) {
     showErrorDialog(
       `${app.name} is Not Installed`,
@@ -208,6 +301,21 @@ function handleBackAction(): void {
     closeDialog();
     return;
   }
+  if (isImageViewerOpen()) {
+    closeImageViewer();
+    return;
+  }
+  if (isPlayerOpen()) {
+    handlePlayerBack();
+    return;
+  }
+  if (isMediaDetailPageOpen()) {
+    closeMediaDetailPage();
+    return;
+  }
+  if (state.route === 'sources' && sourcesGoBack()) {
+    return;
+  }
   if (state.route !== 'home') {
     navigateTo('home');
   }
@@ -224,13 +332,16 @@ async function handleVolumeKey(action: NavAction): Promise<void> {
       state.status.audio = await Backend.setVolume(next);
       showToast(`Volume ${state.status.audio.volume}%`);
     }
-    renderTopBar();
+    renderChrome();
   } catch (err) {
     showToast(`Audio unavailable: ${err instanceof Error ? err.message : String(err)}`, { type: 'error' });
   }
 }
 
 function handleMediaKey(action: NavAction): void {
+  if (dispatchPlayerMediaKey(action)) {
+    return;
+  }
   showToast(`Media key received: ${action}`);
 }
 
@@ -256,73 +367,48 @@ function openStatusOverlay(kind: StatusOverlayKind): void {
         { label: 'Close', primary: false },
       ],
     });
-  } else if (kind === 'bluetooth') {
-    const bt = state.status.bluetooth;
-    const devices = Array.isArray(bt?.devices) ? bt.devices : [];
-    const wrap = document.createElement('div');
-    wrap.className = 'dialog-list';
-    if (devices.length === 0) {
-      wrap.innerHTML = `<p>${bt?.note || 'No Bluetooth devices paired yet. Pair your Samsung Smart Remote in Bluetooth settings or bluetoothctl.'}</p>`;
-    } else {
-      wrap.innerHTML = devices.map((d) => `
-        <div class="dialog-list-item glass-card">
-          <div>
-            <div class="dialog-list-item-title">${d.name || d.address}</div>
-            <div class="dialog-list-item-sub">${d.address}</div>
-          </div>
-          <span class="setting-value-pill ${d.connected ? 'on' : ''}">${d.connected ? 'Connected' : 'Paired'}</span>
-        </div>
-      `).join('');
-    }
-    openDialog({
-      title: 'Bluetooth Devices',
-      subtitle: bt?.available ? (bt.powered ? 'Adapter Powered On' : 'Adapter Off') : 'BlueZ Unavailable',
-      bodyEl: wrap,
-      actions: [
-        { label: 'Refresh', primary: false, onClick: () => void refreshAllData() },
-        { label: 'Close', primary: true },
-      ],
-    });
-  } else if (kind === 'audio') {
-    const audio = state.status.audio;
-    const wrap = document.createElement('div');
-    wrap.className = 'dialog-list';
-    wrap.setAttribute('data-focus-group', 'audio-dialog-controls');
-    wrap.setAttribute('data-focus-axis', 'vertical');
-
-    const volPercent = audio?.volume ?? 50;
-    wrap.innerHTML = `
-      <div class="dialog-list-item glass-card">
-        <div>
-          <div class="dialog-list-item-title">${audio?.sinkName || 'System Output'}</div>
-          <div class="dialog-list-item-sub">${audio?.muted ? 'Muted' : `${volPercent}%`}</div>
-        </div>
-        <div class="volume-bar-track"><div class="volume-bar-fill" style="width:${volPercent}%"></div></div>
-      </div>
-    `;
-
-    const controls = [
-      { label: 'Volume Up (+5%)', fn: () => void handleVolumeKey('volumeUp').then(() => openStatusOverlay('audio')) },
-      { label: 'Volume Down (-5%)', fn: () => void handleVolumeKey('volumeDown').then(() => openStatusOverlay('audio')) },
-      { label: audio?.muted ? 'Unmute Audio' : 'Mute Audio', fn: () => void handleVolumeKey('volumeMute').then(() => openStatusOverlay('audio')) },
-    ];
-    for (const c of controls) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'dialog-list-item glass-card';
-      b.setAttribute('data-focusable', 'true');
-      b.innerHTML = `<span class="dialog-list-item-title">${c.label}</span>`;
-      b.addEventListener('click', c.fn);
-      wrap.appendChild(b);
-    }
-
-    openDialog({
-      title: 'Audio Controls',
-      subtitle: 'PulseAudio / PipeWire',
-      bodyEl: wrap,
-      actions: [{ label: 'Done', primary: true }],
-    });
   }
+}
+
+function openProfileMenu(): void {
+  const wrap = document.createElement('div');
+  wrap.className = 'dialog-list';
+  wrap.setAttribute('data-focus-group', 'profile-menu-list');
+  wrap.setAttribute('data-focus-axis', 'vertical');
+
+  for (const p of USER_PROFILES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dialog-list-item glass-card';
+    btn.setAttribute('data-focusable', 'true');
+    btn.innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span class="topbar-avatar" style="--avatar-color:${p.color};pointer-events:none;"><span>${p.initials}</span></span>
+        <div>
+          <div class="dialog-list-item-title">${p.name}</div>
+          <div class="dialog-list-item-sub">${p.role}</div>
+        </div>
+      </div>
+      ${state.activeProfile.id === p.id ? '<span class="setting-value-pill on">Active</span>' : ''}
+    `;
+    btn.addEventListener('click', () => {
+      state.activeProfile = p;
+      renderChrome();
+      closeDialog();
+      showToast(`Switched profile to ${p.name}`, { type: 'success' });
+    });
+    wrap.appendChild(btn);
+  }
+
+  openDialog({
+    title: 'Profiles & Power',
+    subtitle: 'Switch household profile or manage power',
+    bodyEl: wrap,
+    actions: [
+      { label: 'Power Menu', primary: false, closeOnClick: false, onClick: openPowerMenu },
+      { label: 'Close', primary: true },
+    ],
+  });
 }
 
 function openPowerMenu(): void {

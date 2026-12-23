@@ -1,21 +1,35 @@
 // HomeTV Reusable Content & App Row Components (TypeScript)
-import { createPlaceholderBackdrop, getAppIconSVG } from '../services/artwork';
+import {
+  createCinematicBackdrop,
+  getAppIconSVG,
+  getAppVisualMeta,
+  setAmbientMood,
+  type ArtworkScene,
+} from '../services/artwork';
 import type { AppEntry } from '../types';
 
 export interface MediaItem {
   id: string;
   title: string;
+  category?: string;
   meta?: string;
+  description?: string;
+  year?: string;
+  duration?: string;
+  quality?: string;
+  rating?: string;
+  genres?: string[];
   accent?: string;
   secondary?: string;
+  scene?: ArtworkScene;
   targetAppId?: string;
   progress?: number;
 }
 
 export function createAppLauncherRow({
   groupId = 'app-launcher',
-  title = 'Apps',
-  subtitle = 'Configured launch targets',
+  title = 'Your Apps',
+  subtitle = 'Press OK to launch full-screen',
   apps = [],
   onLaunchApp,
 }: {
@@ -34,34 +48,51 @@ export function createAppLauncherRow({
   section.appendChild(header);
 
   const track = document.createElement('div');
-  track.className = 'row-track';
+  track.className = 'row-track row-track-apps';
   track.setAttribute('data-focus-group', groupId);
   track.setAttribute('data-focus-axis', 'horizontal');
 
   for (const app of apps) {
+    const visual = getAppVisualMeta(app.id);
+    const tile = document.createElement('div');
+    tile.className = 'app-tile';
+
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'app-card glass-card';
+    card.className = `app-card ${app.installed ? '' : 'is-missing'}`;
     card.setAttribute('data-focusable', 'true');
     card.setAttribute('data-app-id', app.id);
+    card.setAttribute('aria-label', app.name);
+    card.style.setProperty('--tile-accent', visual.accent);
+    card.style.setProperty('--focus-glow', visual.glow);
+    card.style.setProperty('--focus-ring', visual.ring);
+    card.style.setProperty('--tile-bg', visual.tileBg);
 
     const statusBadge = app.installed
-      ? `<span class="app-status-pill">${app.kind === 'chromium' ? 'Web' : (app.kind === 'internal' ? 'System' : 'Ready')}</span>`
-      : `<span class="app-status-pill missing">Not Installed</span>`;
+      ? ''
+      : `<span class="app-status-pill missing">Missing</span>`;
 
     card.innerHTML = `
-      <div class="app-card-top">
-        <div class="app-icon-wrap">${getAppIconSVG(app.id)}</div>
-        ${statusBadge}
-      </div>
-      <div>
-        <div class="app-card-title">${escapeHtml(app.name)}</div>
-        <div class="app-card-sub">${escapeHtml(app.description || '')}</div>
-      </div>
+      <div class="app-card-sheen" aria-hidden="true"></div>
+      ${statusBadge}
+      <div class="app-logo">${getAppIconSVG(app.id)}</div>
     `;
 
+    const label = document.createElement('div');
+    label.className = 'app-tile-label';
+    label.textContent = app.name;
+
     card.addEventListener('click', () => onLaunchApp(app));
-    track.appendChild(card);
+    card.addEventListener('focus', () => {
+      tile.classList.add('is-focused');
+      setAmbientMood(visual.accent, visual.secondary);
+    });
+    card.addEventListener('blur', () => tile.classList.remove('is-focused'));
+    card.addEventListener('pointerenter', () => setAmbientMood(visual.accent, visual.secondary));
+
+    tile.appendChild(card);
+    tile.appendChild(label);
+    track.appendChild(tile);
   }
 
   section.appendChild(track);
@@ -92,10 +123,13 @@ export function createContinueWatchingRow({
     empty.setAttribute('data-focus-axis', 'horizontal');
     empty.innerHTML = `
       <div class="empty-row-text">
-        <h3>No recent playback history</h3>
-        <p>Launch Kodi for local movies and shows, or open a streaming app above.</p>
+        <h3>Ready for your next watch</h3>
+        <p>Launch Kodi for your local movie library, or jump into YouTube, Netflix, and Prime Video above.</p>
       </div>
-      <button type="button" class="btn-secondary glass-pill" data-focusable="true">Open Kodi</button>
+      <button type="button" class="btn-secondary glass-pill" data-focusable="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+        <span>Open Kodi</span>
+      </button>
     `;
     empty.querySelector('button')?.addEventListener('click', onOpenKodi);
     section.appendChild(empty);
@@ -108,8 +142,7 @@ export function createContinueWatchingRow({
   track.setAttribute('data-focus-axis', 'horizontal');
 
   for (const item of items) {
-    const card = createMediaCard(item, () => onResume(item));
-    track.appendChild(card);
+    track.appendChild(createMediaCard(item, () => onResume(item)));
   }
 
   section.appendChild(track);
@@ -156,23 +189,40 @@ export function createMediaCard(item: MediaItem, onClick: () => void): HTMLButto
   card.className = 'media-card glass-card';
   card.setAttribute('data-focusable', 'true');
 
-  const poster = createPlaceholderBackdrop(item.title, item.accent || '#78AFFF', item.secondary || '#182034');
+  const accent = item.accent || '#78AFFF';
+  const secondary = item.secondary || '#182034';
+  card.style.setProperty('--focus-ring', 'rgba(255, 255, 255, 0.36)');
+  card.style.setProperty('--focus-glow', `${accent}33`);
+
+  const poster = createCinematicBackdrop(item.title, accent, secondary, item.scene || 'cosmos');
   const progressBar = typeof item.progress === 'number'
     ? `<div class="media-progress-track"><div class="media-progress-fill" style="width:${Math.min(100, Math.max(0, item.progress))}%"></div></div>`
     : '';
 
+  const badges: string[] = [];
+  if (item.quality) badges.push(`<span class="media-badge">${escapeHtml(item.quality)}</span>`);
+  if (item.rating) badges.push(`<span class="media-badge media-badge-rating">★ ${escapeHtml(item.rating)}</span>`);
+
+  const metaParts: string[] = [];
+  if (item.year) metaParts.push(item.year);
+  if (item.duration) metaParts.push(item.duration);
+  const metaLine = metaParts.length > 0 ? metaParts.join(' • ') : (item.meta || '');
+
   card.innerHTML = `
     <div class="media-poster">
       <img src="${poster}" alt="" loading="lazy" decoding="async" />
+      <div class="media-poster-scrim" aria-hidden="true"></div>
+      ${badges.length > 0 ? `<div class="media-badge-row">${badges.join('')}</div>` : ''}
       ${progressBar}
-    </div>
-    <div class="media-info">
-      <div class="media-title">${escapeHtml(item.title)}</div>
-      <div class="media-meta">${escapeHtml(item.meta || 'Placeholder item')}</div>
+      <div class="media-overlay-info">
+        <div class="media-title">${escapeHtml(item.title)}</div>
+        <div class="media-meta">${escapeHtml(metaLine)}</div>
+      </div>
     </div>
   `;
 
   card.addEventListener('click', onClick);
+  card.addEventListener('focus', () => setAmbientMood(accent, secondary));
   return card;
 }
 

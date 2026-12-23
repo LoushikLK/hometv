@@ -183,6 +183,107 @@ export function showConfirmDialog({
   });
 }
 
+export interface MediaDetailOptions {
+  title: string;
+  category?: string;
+  year?: string;
+  duration?: string;
+  quality?: string;
+  rating?: string;
+  genres?: string[];
+  description: string;
+  backdropSrc: string;
+  note?: string;
+  primaryLabel?: string;
+  onPrimary?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+}
+
+export function openMediaDetailDialog(opts: MediaDetailOptions): void {
+  const el = layer();
+  if (!el) return;
+
+  if (el.classList.contains('open')) {
+    el.innerHTML = '';
+    nav.popScope();
+  }
+
+  activeCloseHandler = null;
+
+  const panel = document.createElement('div');
+  panel.className = 'dialog-panel dialog-detail glass-surface-strong wide';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+
+  const metaPills: string[] = [];
+  if (opts.category) metaPills.push(`<span class="hero-category">${escapeHtml(opts.category)}</span>`);
+  if (opts.quality) metaPills.push(`<span class="hero-pill-meta">${escapeHtml(opts.quality)}</span>`);
+  if (opts.rating) metaPills.push(`<span class="hero-pill-meta hero-pill-rating">★ ${escapeHtml(opts.rating)}</span>`);
+  const trail: string[] = [];
+  if (opts.year) trail.push(opts.year);
+  if (opts.duration) trail.push(opts.duration);
+  if (trail.length > 0) metaPills.push(`<span class="hero-meta">${escapeHtml(trail.join(' • '))}</span>`);
+
+  const genresHtml = (opts.genres && opts.genres.length > 0)
+    ? `<div class="hero-genre-row">${opts.genres.map((g) => `<span class="hero-genre-chip">${escapeHtml(g)}</span>`).join('')}</div>`
+    : '';
+
+  panel.innerHTML = `
+    <div class="detail-banner">
+      <img class="detail-banner-img" src="${opts.backdropSrc}" alt="" decoding="async" />
+      <div class="detail-banner-scrim" aria-hidden="true"></div>
+      <div class="detail-banner-content">
+        <div class="hero-badge-row">${metaPills.join('')}</div>
+        <h2 class="detail-title">${escapeHtml(opts.title)}</h2>
+      </div>
+    </div>
+    <div class="detail-body">
+      <p class="detail-description">${escapeHtml(opts.description)}</p>
+      ${genresHtml}
+      ${opts.note ? `<p class="detail-note">${escapeHtml(opts.note)}</p>` : ''}
+      <div class="dialog-actions" data-focus-group="dialog-actions" data-focus-axis="horizontal">
+        ${opts.onPrimary ? `
+          <button type="button" class="btn-primary" data-detail-action="primary" data-focusable="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+            <span>${escapeHtml(opts.primaryLabel || 'Watch Now')}</span>
+          </button>
+        ` : ''}
+        ${opts.onSecondary ? `
+          <button type="button" class="btn-secondary glass-pill" data-detail-action="secondary" data-focusable="true">
+            <span>${escapeHtml(opts.secondaryLabel || 'Open App')}</span>
+          </button>
+        ` : ''}
+        <button type="button" class="btn-secondary glass-pill" data-detail-action="close" data-focusable="true">
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  panel.querySelector('[data-detail-action="primary"]')?.addEventListener('click', () => {
+    const fn = opts.onPrimary;
+    closeDialog();
+    fn?.();
+  });
+  panel.querySelector('[data-detail-action="secondary"]')?.addEventListener('click', () => {
+    const fn = opts.onSecondary;
+    closeDialog();
+    fn?.();
+  });
+  panel.querySelector('[data-detail-action="close"]')?.addEventListener('click', () => closeDialog());
+
+  el.innerHTML = '';
+  el.appendChild(panel);
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+  el.onclick = (e: MouseEvent) => {
+    if (e.target === el) closeDialog();
+  };
+
+  nav.pushScope(panel, opts.onPrimary ? '[data-detail-action="primary"]' : '[data-detail-action="close"]');
+}
+
 function escapeHtml(str: string): string {
   return String(str).replace(/[&<>"']/g, (m) => ({
     '&': '&amp;',

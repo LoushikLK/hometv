@@ -13,3 +13,8 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
  */
 export const HometvAppExited = "hometv:app-exited";
 
+/**
+ * Name of the custom event "hometv:fileop-progress".
+ */
+export const HometvFileopProgress = "hometv:fileop-progress";
+

@@ -1,479 +1,113 @@
-# HomeTV — Design System
-## Liquid Glass Edition
+# HomeTV OS — Smart TV Operating System Design System
 
-**Product:** HomeTV  
+**Product:** HomeTV OS  
 **Platform:** Linux Desktop / Smart TV  
-**Framework:** Wails (Go + HTML + CSS + JavaScript)  
-**Design Language:** Premium Liquid Glass, inspired by Apple's design philosophy  
-**Primary Interaction:** Remote control (D-pad navigation)  
-**Display Target:** Television screens, 16:9  
-**Primary Resolution:** 1920 × 1080
+**Framework:** Wails v3 (Go + TypeScript + Vite)  
+**Design Language:** Dark-first Cinematic TV OS (subtle surfaces, restrained glass)  
+**Primary Interaction:** Remote control (D-pad, OK, Back, Home, Play/Pause)  
+**Display Targets:** 1920 × 1080 (Full HD) & 3840 × 2160 (4K UHD)
 
 ---
 
-# 1. Design Vision
+## 1. Product Vision
 
-HomeTV should feel like a premium, modern Smart TV operating system.
+HomeTV OS is a unified Linux-based Smart TV operating system combining the power of Kodi, Plex, and Jellyfin with the calm polish of a commercial living-room OS.
 
-The interface should combine:
-- The elegance of Apple's Liquid Glass design language.
-- The simplicity of Google TV's content discovery.
-- The convenience of a traditional Smart TV launcher.
-- The responsiveness of a native desktop application.
-
-The result must feel like a real operating system, not a website displayed on a television.
-
-The interface should be immersive, minimal, cinematic and intuitive.
-
-## Core principles
-
-1. Content comes first.
-2. Every interaction must work with a remote control.
-3. Glass surfaces should feel layered and translucent.
-4. Animations should be smooth and purposeful.
-5. Avoid unnecessary visual clutter.
-6. Maintain excellent readability from a distance.
-7. Never sacrifice performance for visual effects.
+Unified access to:
+- Local movies, TV shows, music, and photos.
+- USB and external hard drive media.
+- Network media servers (SMB, NFS, NAS, Jellyfin, Plex).
+- Streaming applications and web services (launched via allowlisted Go backend).
+- Personalized media libraries and universal search.
 
 ---
 
-# 2. Visual Identity
+## 2. Visual Identity & Color System
 
-## Product identity
+Dark-first, deep charcoal and midnight navy with restrained glass surfaces and minimal borders.
 
-Name: HomeTV
+### Core Palette
+- **Background:** `#0B0E14`
+- **Secondary Background:** `#141923`
+- **Card Background:** `#1B2330`
+- **Card Elevated:** `#222C3C`
+- **Primary Accent:** `#6C8CFF`
+- **Secondary Accent:** `#21C8A8`
+- **Primary Text:** `#FFFFFF`
+- **Secondary Text:** `#A4ADBC`
+- **Muted Text:** `#6E788A`
+- **Hairline Border:** `rgba(255, 255, 255, 0.08)`
+- **Focus Border:** `rgba(108, 140, 255, 0.85)`
 
-Tagline: Your entertainment. Your home.
-
-The HomeTV logo should be minimal, modern and recognizable.
-
-Use a clean geometric symbol combined with a refined wordmark.
-
-Avoid excessive gradients, complicated symbols or decorative typography.
-
-## Color palette
-
-### Background
-
-- Primary background: #080A10
-- Secondary background: #10131D
-- Elevated background: #171B27
-- Deep black: #05060A
-
-### Glass surfaces
-
-- Primary glass: rgba(255,255,255,0.10)
-- Secondary glass: rgba(255,255,255,0.06)
-- Strong glass: rgba(255,255,255,0.16)
-- Glass border: rgba(255,255,255,0.20)
-- Glass highlight: rgba(255,255,255,0.28)
-
-### Typography
-
-- Primary text: #FFFFFF
-- Secondary text: rgba(255,255,255,0.72)
-- Muted text: rgba(255,255,255,0.48)
-
-### Accent
-
-Use a subtle cool blue accent:
-- Primary accent: #78AFFF
-- Accent glow: rgba(90,150,255,0.25)
-
-Accent colors may be used for focus indicators, active states and subtle highlights.
+### Surface Usage
+- Glass/blur is used **sparingly** (top status bar overlay, expanded sidebar drawer, dialogs, and player HUD).
+- Content cards use solid layered dark surfaces (`#1B2330`) with soft elevation shadows to keep 4 GB RAM / integrated GPU performance crisp.
 
 ---
 
-# 3. Liquid Glass Design Language
+## 3. Navigation Architecture
 
-Glass is the defining visual feature of HomeTV.
+### Collapsible Vertical Sidebar (9 Primary Destinations)
+Expands smoothly on D-pad Left / focus; collapses cleanly to an icon rail when browsing content.
+1. Home
+2. Movies
+3. TV Shows
+4. Music
+5. Photos
+6. Sources
+7. Applications
+8. Search
+9. Settings
 
-Use translucent surfaces with:
-- Background blur.
-- Subtle transparency.
-- Fine white borders.
-- Soft internal highlights.
-- Gentle shadows.
-- Layered depth.
-- Subtle light reflections.
+### Minimal Top Status Bar
+- Brand logo (`HomeTV`)
+- Current date and time
+- Weather placeholder
+- Network status
+- Settings shortcut
+- User profile avatar (Profile selection & Power menu)
 
-Glass should appear to interact with the background rather than look like flat transparent rectangles.
-
-## Glass surface specification
-
-Use CSS backdrop-filter where supported.
-
-Example:
-
-```css
-.glass {
-  background: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 40px rgba(0, 0, 0, 0.24);
-}
-```
-
-Do not apply expensive blur effects to every element.
-
-Use blur selectively on:
-- Navigation bars.
-- App docks.
-- Dialogs.
-- Settings panels.
-- Floating controls.
-- Overlay menus.
-
-Cards should use lighter glass treatment so their content remains prominent.
-
-Provide graceful fallback styling if backdrop-filter is unavailable.
+### Remote Control Focus Rules
+- Clearly visible focus states with subtle scale (`1.04`), `#6C8CFF` hairline ring, soft elevation shadow, and `#21C8A8` live/active badges.
+- D-pad Left from the first item in a content row focuses the vertical sidebar; D-pad Right returns to the content viewport.
+- Pressing Back closes overlays/players first, then returns to Home.
+- Smooth `cubic-bezier(0.22, 1, 0.36, 1)` transitions (180–240ms) with `low-effects` and `prefers-reduced-motion` support.
+- Focus is never lost and always restores when closing a modal, player, or returning from an external app.
 
 ---
 
-# 4. Main Home Screen
+## 4. Screens & Modules
 
-The home screen is the most important part of HomeTV.
-
-It should feel like a premium television launcher.
-
-## Layout
-
-### Top navigation
-
-A floating translucent navigation bar containing:
-
-- HomeTV logo.
-- Home.
-- Movies.
-- Shows.
-- Apps.
-- Library.
-- Settings.
-
-On the right:
-- Current time.
-- Wi-Fi status.
-- Bluetooth status.
-- Audio status.
-- Profile icon.
-
-The navigation bar should remain visually lightweight.
-
-### Featured content
-
-A large cinematic hero section should occupy the upper-middle portion of the screen.
-
-Include:
-- Large background artwork.
-- Dark gradient overlay for readability.
-- Content title.
-- Short description.
-- Content category.
-- Primary action.
-- Secondary information.
-
-Example buttons:
-- Watch Now
-- More Info
-
-Use placeholder artwork during development.
-
-Do not invent real content metadata or copyrighted artwork.
-
-### App launcher
-
-Create a horizontal app row featuring:
-
-- YouTube
-- Netflix
-- Prime Video
-- Kodi
-- Browser
-- Settings
-
-App cards should have:
-- Rounded corners.
-- Large recognizable icons or logos.
-- Subtle glass backgrounds.
-- Smooth hover and focus animations.
-
-Apps must be configurable rather than hardcoded into the visual component.
-
-### Continue Watching
-
-A horizontal content row for recently watched local media or supported integrations.
-
-Each card should include:
-- Poster artwork.
-- Title.
-- Progress indicator.
-- Resume action.
-
-If no viewing history is available, display a clean empty state.
-
-### Additional content rows
-
-Prepare reusable components for:
-- Recommended Movies.
-- Recently Added.
-- Popular Apps.
-- My Library.
-
-Do not display fabricated recommendations as real data.
+1. **Home Screen** — Hero Banner Carousel + Continue Watching, Recently Added Movies, Recently Added TV Shows, Recommended For You, Recently Played Music, Connected Media Sources.
+2. **Movies Library** — Featured movie banner, genre/year filters, sort toggle, Poster Grid / Landscape view switch, watched indicators, and rich **Movie Details** sheet.
+3. **TV Shows Library** — Series poster grid, featured series, **Series Details** with Season selector & episode list, and **Episode Details** view.
+4. **Music** — Albums, artists, playlists, recently played, favorites, and dedicated **Now Playing** screen.
+5. **Photos** — Curated gallery grid and full-screen photo viewer.
+6. **Media Sources** — USB, Internal, SMB, NFS, NAS, Jellyfin, and Plex status cards with storage bars, scan progress, last scanned time, and Add Source flow.
+7. **Applications** — Real allowlisted app launcher (Kodi, YouTube, Netflix, Prime Video, Browser, Settings) plus categories and plugin manager section.
+8. **Universal Search** — Large remote-friendly search input across movies, TV shows, music, apps, and sources.
+9. **Settings** — General, Display, Audio, Network, Media, System (plus Remote Tester & About info).
+10. **Universal Media Player** — Play/pause, seek, timeline, audio/subtitle selectors, playback speed, next episode, and auto-hiding HUD.
+11. **User Profiles & Setup Wizard** — Profile switcher dialog and first-time setup walkthrough preview.
 
 ---
 
-# 5. Remote Control Interaction
+## 5. Typography & Safe Areas
 
-HomeTV is primarily controlled by a television remote.
-
-The entire application must be usable without a mouse or keyboard.
-
-## Navigation rules
-
-- Up: Move focus to the previous row or navigation section.
-- Down: Move focus to the next row or section.
-- Left: Focus the previous item.
-- Right: Focus the next item.
-- OK / Enter: Activate the focused item.
-- Back / Escape: Close the current dialog or return to the previous view.
-- Home: Return to the HomeTV home screen.
-- Play/Pause: Control the active media player when possible.
-- Volume Up/Down: Control system volume when supported.
-
-## Focus appearance
-
-Focused elements must be immediately recognizable.
-
-Use:
-- Slight scale increase.
-- Brightened glass surface.
-- More visible border.
-- Soft blue glow.
-- Smooth transition.
-
-Example:
-
-```css
-.focused {
-  transform: scale(1.045);
-  border-color: rgba(255,255,255,0.65);
-  box-shadow:
-    0 0 0 2px rgba(120,175,255,0.45),
-    0 12px 32px rgba(0,0,0,0.30);
-  z-index: 5;
-}
-```
-
-Avoid excessive movement or animations during navigation.
-
-Focus must never disappear.
-
-Maintain logical focus order when switching between views.
+- Font stack: `Inter`, `-apple-system`, `SF Pro Display`, `Segoe UI`, `Roboto`, sans-serif.
+- 10-foot TV-safe margins (`clamp(24px, 3vw, 72px)`).
+- Hero Title: `clamp(34px, 3.1vw, 64px)`
+- Section Heading: `clamp(20px, 1.5vw, 30px)`
+- Card Title: `clamp(15px, 1.0vw, 20px)`
+- Body: `clamp(14px, 0.96vw, 19px)`
+- Metadata: `clamp(12px, 0.78vw, 15px)`
 
 ---
 
-# 6. App Launching Experience
-
-Applications should open with a smooth transition.
-
-Supported launch targets:
-
-- Kodi: Launch the installed Kodi application.
-- Chromium: Launch Chromium in kiosk/full-screen mode.
-- YouTube: Open YouTube in Chromium.
-- Netflix: Open Netflix in Chromium.
-- Prime Video: Open Prime Video in Chromium.
-
-App launch commands must be implemented through the Go backend.
-
-Do not execute arbitrary shell commands from frontend input.
-
-Use an allowlisted application registry.
-
-Provide:
-- Launching state.
-- Error feedback.
-- Return-to-HomeTV behavior.
-- Safe handling when an application is missing.
-
----
-
-# 7. Dialogs and Overlays
-
-All overlays should use the Liquid Glass design language.
-
-Examples:
-- Quick settings.
-- Wi-Fi information.
-- Bluetooth devices.
-- Audio controls.
-- Shutdown menu.
-- Application information.
-- Confirmation dialogs.
-
-Dialogs should appear centered or anchored near the relevant control.
-
-Use:
-- Dark translucent surfaces.
-- Background blur.
-- Rounded corners.
-- Clear typography.
-- Smooth entrance and exit animations.
-
-Avoid conventional desktop window styling.
-
----
-
-# 8. Settings Interface
-
-Create a visually elegant settings application.
-
-Categories:
-
-1. Network
-2. Bluetooth
-3. Display
-4. Sound
-5. Remote Control
-6. Applications
-7. Personalization
-8. System
-9. About HomeTV
-
-Settings should use a left-side navigation panel and a right-side content panel.
-
-The selected category should be clearly highlighted.
-
-All controls must be remote-friendly.
-
----
-
-# 9. Animation Guidelines
-
-Animations should feel fluid and refined.
-
-Suggested timings:
-
-- Focus change: 160–220ms.
-- Button press: 120–160ms.
-- Dialog entrance: 220–300ms.
-- Page transition: 200–260ms.
-- App launch transition: 250–350ms.
-
-Use easing such as:
-
-```css
-cubic-bezier(0.22, 1, 0.36, 1)
-```
-
-Avoid:
-- Excessive bouncing.
-- Constant motion.
-- Flashing effects.
-- Unnecessary parallax.
-- Long transitions.
-
-Respect reduced-motion preferences.
-
----
-
-# 10. Typography
-
-Use a clean sans-serif font.
-
-Preferred options:
-- Inter.
-- SF Pro-like system typography where legally available.
-- System UI font fallback.
-
-Typography must be readable from a television viewing distance.
-
-Suggested sizes at 1920 × 1080:
-
-- Main heading: 48–64px.
-- Section heading: 28–36px.
-- App title: 20–24px.
-- Body: 18–22px.
-- Secondary labels: 14–18px.
-
-Avoid small desktop-style text.
-
----
-
-# 11. Responsive Design
-
-Primary target: 1920 × 1080.
-
-Also support:
-- 1366 × 768.
-- 1600 × 900.
-- 3840 × 2160.
-
-Use flexible layouts.
-
-Keep important elements inside television safe areas.
-
-Avoid scrollbars unless they are intentionally part of a content view.
-
-Use horizontal scrolling for content rows.
-
----
-
-# 12. Performance Requirements
-
-HomeTV will run on an older HP laptop with 4 GB RAM and an HDD.
-
-Performance is critical.
-
-Requirements:
-- Keep animations lightweight.
-- Avoid unnecessary background processes.
-- Lazy-load artwork.
-- Avoid excessive DOM elements.
-- Avoid unnecessary blur layers.
-- Avoid memory-heavy libraries.
-- Keep frontend dependencies minimal.
-- Use efficient image sizes.
-- Avoid constant polling.
-- Clean up event listeners and timers.
-
-Provide a reduced-effects mode for weaker hardware.
-
----
-
-# 13. Accessibility and Reliability
-
-- Maintain high text contrast.
-- Support keyboard navigation.
-- Support remote navigation.
-- Make focus states visible.
-- Provide loading indicators.
-- Provide useful error messages.
-- Handle missing applications.
-- Handle unexpected backend errors.
-- Never leave the user trapped in a dialog.
-- Always provide a way back to HomeTV.
-
----
-
-# 14. Final Design Standard
-
-HomeTV must feel like a polished consumer Smart TV operating system.
-
-It should not look like:
-- A generic website.
-- A desktop application with a television skin.
-- A collection of rectangular buttons.
-- A basic Kodi theme.
-
-It should feel like a unified entertainment environment.
-
-The Liquid Glass effect should be elegant and restrained.
-
-Prioritize cinematic content, intuitive remote navigation, clear focus states, smooth transitions and excellent performance.
-
-**The final experience should make the user feel that HomeTV is a purpose-built Smart TV operating system.**
+## 6. Performance & Reliability
+
+- Built with vanilla TypeScript + Vite (zero heavy UI framework overhead).
+- Local inline SVG cinematic artwork prevents broken external images and keeps offline boot instant.
+- Hardware-accelerated transforms & opacity transitions only.
+- Graceful `low-effects` mode for older laptops / 4 GB RAM targets.
+- All external app launches, power commands, and system queries go strictly through the allowlisted Go/Wails backend.

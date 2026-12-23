@@ -1,113 +1,100 @@
-// HomeTV Floating Glass Top Navigation Bar (TypeScript)
-import { getHomeTVLogoSVG } from '../services/artwork';
-import type { HomeTVState, RouteId, StatusOverlayKind } from '../types';
-
-const NAV_TABS: Array<{ id: RouteId; label: string }> = [
-  { id: 'home', label: 'Home' },
-  { id: 'movies', label: 'Movies' },
-  { id: 'shows', label: 'Shows' },
-  { id: 'apps', label: 'Apps' },
-  { id: 'library', label: 'Library' },
-  { id: 'settings', label: 'Settings' },
-];
+// HomeTV OS Minimal Top Status Bar
+import type { HomeTVState, RouteId, StatusOverlayKind, UserProfile } from '../types';
 
 export interface NavbarProps {
   activeRoute: RouteId;
+  activeProfile: UserProfile;
   status: HomeTVState['status'];
   onNavigate: (route: RouteId) => void;
   onOpenStatusOverlay: (kind: StatusOverlayKind) => void;
-  onOpenPowerMenu: () => void;
+  onOpenProfileMenu: () => void;
 }
+
+const ROUTE_TITLES: Record<RouteId, string> = {
+  home: 'Home',
+  tv: 'Live TV',
+  movies: 'Movies',
+  shows: 'TV Shows',
+  music: 'Music',
+  photos: 'Photos',
+  sources: 'Sources',
+  apps: 'Applications',
+  search: 'Search',
+  settings: 'Settings',
+};
 
 export function renderNavbar(
   container: HTMLElement | null,
-  { activeRoute, status, onNavigate, onOpenStatusOverlay, onOpenPowerMenu }: NavbarProps
+  { activeRoute, activeProfile, status, onNavigate, onOpenStatusOverlay, onOpenProfileMenu }: NavbarProps
 ): void {
   if (!container) return;
 
   const net = status?.system?.network;
-  const bt = status?.bluetooth;
-  const audio = status?.audio;
-
   const netConnected = Boolean(net?.connected);
-  const btPowered = Boolean(bt?.powered);
-  const btConnectedCount = Array.isArray(bt?.devices) ? bt.devices.filter((d) => d.connected).length : 0;
-  const volLabel = audio?.muted ? 'Muted' : `${audio?.volume ?? '--'}%`;
 
   container.innerHTML = `
-    <nav class="top-nav glass-surface" aria-label="Primary Navigation" data-focus-group="top-nav" data-focus-axis="horizontal">
-      <div class="nav-left">
-        <div class="brand-mark" aria-label="HomeTV">
-          <div class="brand-icon">${getHomeTVLogoSVG()}</div>
-          <span class="brand-name">HomeTV</span>
-        </div>
-        <div class="nav-links" role="tablist">
-          ${NAV_TABS.map((t) => `
-            <button
-              type="button"
-              role="tab"
-              aria-selected="${activeRoute === t.id}"
-              class="nav-tab ${activeRoute === t.id ? 'active' : ''}"
-              data-route="${t.id}"
-              data-focusable="true"
-              data-focus-subtle="true"
-            >${t.label}</button>
-          `).join('')}
-        </div>
+    <div class="os-topbar" data-focus-group="top-bar" data-focus-axis="horizontal">
+      <div class="topbar-left">
+        <span class="topbar-route-title">${ROUTE_TITLES[activeRoute] || 'HomeTV'}</span>
       </div>
 
-      <div class="nav-right">
-        <button type="button" class="status-chip glass-pill" data-status-action="wifi" data-focusable="true" data-focus-subtle="true" title="Network Status">
+      <div class="topbar-right">
+        <div class="topbar-weather" title="Weather Placeholder">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2.5v2M12 19.5v2M4.5 12h2M17.5 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>
+          </svg>
+          <span>24°C</span>
+        </div>
+
+        <button type="button" class="topbar-chip" data-status-action="wifi" data-focusable="true" data-focus-subtle="true" title="Network Status">
           <span class="status-dot ${netConnected ? 'on' : ''}"></span>
           <span>${netConnected ? (net?.ssid || net?.type || 'Online') : 'Offline'}</span>
         </button>
 
-        <button type="button" class="status-chip glass-pill" data-status-action="bluetooth" data-focusable="true" data-focus-subtle="true" title="Bluetooth Status">
-          <span class="status-dot ${btConnectedCount > 0 ? 'on' : (btPowered ? 'warn' : '')}"></span>
-          <span>BT ${btConnectedCount > 0 ? btConnectedCount : (btPowered ? 'On' : 'Off')}</span>
-        </button>
-
-        <button type="button" class="status-chip glass-pill" data-status-action="audio" data-focusable="true" data-focus-subtle="true" title="Audio Volume">
-          <span>Vol ${volLabel}</span>
-        </button>
-
-        <span class="nav-clock" id="nav-clock-text">${formatTime()}</span>
-
-        <button type="button" class="profile-btn" data-status-action="power" data-focusable="true" data-focus-subtle="true" aria-label="Profile & Power Menu" title="Profile & Power">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v10" />
-            <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+        <button type="button" class="topbar-icon-btn" data-topbar-route="settings" data-focusable="true" data-focus-subtle="true" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/>
           </svg>
         </button>
+
+        <div class="topbar-datetime">
+          <span class="topbar-time" id="nav-clock-text">${formatTime()}</span>
+          <span class="topbar-date" id="nav-date-text">${formatDate()}</span>
+        </div>
+
+        <button type="button" class="topbar-avatar" data-status-action="profile" data-focusable="true" data-focus-subtle="true" aria-label="User Profile & Power" title="${activeProfile.name}" style="--avatar-color:${activeProfile.color}">
+          <span>${activeProfile.initials}</span>
+        </button>
       </div>
-    </nav>
+    </div>
   `;
 
-  container.querySelectorAll<HTMLButtonElement>('[data-route]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const route = btn.getAttribute('data-route') as RouteId | null;
-      if (route) onNavigate(route);
-    });
+  container.querySelector<HTMLButtonElement>('[data-topbar-route="settings"]')?.addEventListener('click', () => {
+    onNavigate('settings');
   });
 
-  container.querySelectorAll<HTMLButtonElement>('[data-status-action]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const action = btn.getAttribute('data-status-action');
-      if (action === 'power') {
-        onOpenPowerMenu();
-      } else if (action === 'wifi' || action === 'bluetooth' || action === 'audio') {
-        onOpenStatusOverlay(action);
-      }
-    });
+  container.querySelector<HTMLButtonElement>('[data-status-action="wifi"]')?.addEventListener('click', () => {
+    onOpenStatusOverlay('wifi');
+  });
+
+  container.querySelector<HTMLButtonElement>('[data-status-action="profile"]')?.addEventListener('click', () => {
+    onOpenProfileMenu();
   });
 }
 
 export function updateNavbarClock(): void {
-  const el = document.getElementById('nav-clock-text');
-  if (el) el.textContent = formatTime();
+  const timeEl = document.getElementById('nav-clock-text');
+  const dateEl = document.getElementById('nav-date-text');
+  if (timeEl) timeEl.textContent = formatTime();
+  if (dateEl) dateEl.textContent = formatDate();
 }
 
 function formatTime(): string {
-  const now = new Date();
-  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDate(): string {
+  return new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 }
