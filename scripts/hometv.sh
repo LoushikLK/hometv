@@ -230,18 +230,24 @@ install_runtime_deps() {
     x11-xserver-utils
   )
 
-  if apt-cache show chromium >/dev/null 2>&1; then
+  apt_has_candidate() {
+    local cand
+    cand="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2; exit}')"
+    [ -n "$cand" ] && [ "$cand" != "(none)" ]
+  }
+
+  if apt_has_candidate chromium; then
     pkgs+=(chromium)
-  elif apt-cache show chromium-browser >/dev/null 2>&1; then
+  elif apt_has_candidate chromium-browser; then
     pkgs+=(chromium-browser)
   else
-    warn "Neither 'chromium' nor 'chromium-browser' package was found in apt. Install a Chromium browser manually for OTT streaming."
+    warn "Neither 'chromium' nor 'chromium-browser' has an installation candidate in apt. Install a Chromium browser manually (or via Snap/Flatpak) for OTT streaming."
   fi
 
   local gtk_pkg=""
-  if apt-cache show libgtk-3-0t64 >/dev/null 2>&1; then
+  if apt_has_candidate libgtk-3-0t64; then
     gtk_pkg="libgtk-3-0t64"
-  elif apt-cache show libgtk-3-0 >/dev/null 2>&1; then
+  elif apt_has_candidate libgtk-3-0; then
     gtk_pkg="libgtk-3-0"
   else
     die "Neither 'libgtk-3-0t64' nor 'libgtk-3-0' was found in apt."
@@ -249,9 +255,9 @@ install_runtime_deps() {
   pkgs+=("$gtk_pkg")
 
   local webkit_pkg=""
-  if apt-cache show libwebkit2gtk-4.1-0 >/dev/null 2>&1; then
+  if apt_has_candidate libwebkit2gtk-4.1-0; then
     webkit_pkg="libwebkit2gtk-4.1-0"
-  elif apt-cache show libwebkit2gtk-4.0-37 >/dev/null 2>&1; then
+  elif apt_has_candidate libwebkit2gtk-4.0-37; then
     webkit_pkg="libwebkit2gtk-4.0-37"
   else
     die "Neither 'libwebkit2gtk-4.1-0' nor 'libwebkit2gtk-4.0-37' was found in apt."
