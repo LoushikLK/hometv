@@ -1511,6 +1511,17 @@ func (s *DiscoveryService) GetHomepage(ctx context.Context) HomepagePayload {
 				}
 			}
 			payload.Providers = s.decorateProviders(payload.Providers)
+			hasContent := len(payload.Hero.Items) > 0 || len(payload.Sections) > 0
+			if !hasContent && s.client.IsConfigured() {
+				// Empty cached homepage while proxy is now configured: fetch fresh content immediately.
+				refreshed := s.buildHomepage(ctx, settings, true)
+				if len(refreshed.Hero.Items) > 0 || len(refreshed.Sections) > 0 {
+					if raw, err := json.Marshal(refreshed); err == nil {
+						_ = s.store.PutHomepageCache(ctx, cacheKey, string(raw), homepageSchemaVersion, settings.TTLs.TrendingSeconds)
+					}
+					return refreshed
+				}
+			}
 			if payload.Stale {
 				s.runBackgroundJob("homepage:refresh", func(bgCtx context.Context) {
 					_, _ = s.RefreshHomepage(bgCtx)

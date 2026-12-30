@@ -1,0 +1,8 @@
+{
+  "tmdbProxyUrl": "https://hometv-84tv.onrender.com/",
+  "tmdbProxyToken": "",
+  "tmdbImageBaseUrl": "https://image.tmdb.org/t/p",
+  "bingeBaseUrl": "https://bingeapi.st",
+  "iptvPlaylistUrl": "https://iptv-org.github.io/iptv/index.m3u",
+  "iptvEpgUrl": "https://iptv-epg.org/files/epg-in.xml.gz"
+}

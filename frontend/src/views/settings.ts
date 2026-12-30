@@ -249,11 +249,11 @@ function populateCategory(
 
         formWrap.appendChild(makeRow(
           'TMDB Proxy Base URL',
-          cfg.proxyBaseUrl ? `${cfg.proxyBaseUrl} (via HOMETV_TMDB_PROXY_URL)` : 'Not configured — set HOMETV_TMDB_PROXY_URL in your environment or .env file.',
-          cfg.proxyBaseUrl ? 'Env Set' : 'Missing',
+          cfg.proxyBaseUrl ? `${cfg.proxyBaseUrl}` : 'Not configured — set tmdbProxyUrl in config/dev.config.json or config/prod.config.json.',
+          cfg.proxyBaseUrl ? 'Active' : 'Missing',
           {
             pillOn: Boolean(cfg.proxyBaseUrl),
-            onClick: () => showToast('Set HOMETV_TMDB_PROXY_URL in .env or environment and restart HomeTV.'),
+            onClick: () => showToast('Set tmdbProxyUrl in config/dev.config.json or config/prod.config.json and rebuild.'),
           }
         ));
 
@@ -313,11 +313,11 @@ function populateCategory(
 
         formWrap.appendChild(makeRow(
           'BingeAPI Embed Base URL',
-          `${activeBingeUrl} (configure via HOMETV_BINGE_BASE_URL)`,
-          'Env',
+          `${activeBingeUrl}`,
+          'Config',
           {
             pillOn: true,
-            onClick: () => showToast('Set HOMETV_BINGE_BASE_URL in .env or environment and restart HomeTV.'),
+            onClick: () => showToast('Set bingeBaseUrl in config/dev.config.json or config/prod.config.json and rebuild.'),
           }
         ));
 

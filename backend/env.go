@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"hometv/config"
 )
 
 // Supported environment variable names for URL and token configuration.
@@ -73,10 +75,25 @@ func loadDotEnvFile(path string) error {
 	return scanner.Err()
 }
 
-// ApplyDiscoveryEnvOverrides applies environment variables to DiscoverySettings when set.
+// ApplyDiscoveryEnvOverrides applies build-time config (dev.config.json / prod.config.json)
+// and optional environment variables to DiscoverySettings when set.
+// Precedence: process env / .env > build-time config JSON > existing value.
 func ApplyDiscoveryEnvOverrides(d *DiscoverySettings) {
 	if d == nil {
 		return
+	}
+	bc := config.Load()
+	if bc.TMDBProxyURL != "" {
+		d.ProxyBaseURL = bc.TMDBProxyURL
+	}
+	if bc.TMDBProxyToken != "" {
+		d.ProxyAuthToken = bc.TMDBProxyToken
+	}
+	if bc.TMDBImageBaseURL != "" {
+		d.ImageBaseURL = bc.TMDBImageBaseURL
+	}
+	if bc.BingeBaseURL != "" {
+		d.BingeBaseURL = bc.BingeBaseURL
 	}
 	if v := strings.TrimSpace(os.Getenv(EnvTMDBProxyURL)); v != "" {
 		d.ProxyBaseURL = strings.TrimRight(v, "/")
@@ -92,10 +109,18 @@ func ApplyDiscoveryEnvOverrides(d *DiscoverySettings) {
 	}
 }
 
-// ApplyEnvOverrides applies all supported environment variables to HomeTVSettings when set.
+// ApplyEnvOverrides applies build-time config and optional environment variables
+// to HomeTVSettings when set.
 func ApplyEnvOverrides(s *HomeTVSettings) {
 	if s == nil {
 		return
+	}
+	bc := config.Load()
+	if bc.IPTVPlaylistURL != "" {
+		s.IPTV.PlaylistURL = bc.IPTVPlaylistURL
+	}
+	if bc.IPTVEPGURL != "" {
+		s.IPTV.EPGURL = bc.IPTVEPGURL
 	}
 	ApplyDiscoveryEnvOverrides(&s.Discovery)
 	if v := strings.TrimSpace(os.Getenv(EnvIPTVPlaylistURL)); v != "" {

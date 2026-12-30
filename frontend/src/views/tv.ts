@@ -414,7 +414,7 @@ function openIPTVSettingsDialog(container: HTMLElement, opts: TVViewOptions): vo
       <div class="fm-dialog-readonly">${escapeHtml(activeEPG)}</div>
     </div>
     <div class="fm-dialog-field" style="font-size:12px;color:var(--text-muted);">
-      URLs are configured via environment variables or your <code>.env</code> file (see <code>.env.example</code>). Restart HomeTV after changing them, then refresh here.
+      URLs are embedded at build time from <code>config/dev.config.json</code> or <code>config/prod.config.json</code> (and can be overridden with env vars).
     </div>
   `;
 
