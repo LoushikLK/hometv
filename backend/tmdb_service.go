@@ -26,22 +26,22 @@ type tmdbListResponse struct {
 }
 
 type tmdbListItem struct {
-	ID               int      `json:"id"`
-	MediaType        string   `json:"media_type"`
-	Title            string   `json:"title"`
-	OriginalTitle    string   `json:"original_title"`
-	Name             string   `json:"name"`
-	OriginalName     string   `json:"original_name"`
-	Overview         string   `json:"overview"`
-	ReleaseDate      string   `json:"release_date"`
-	FirstAirDate     string   `json:"first_air_date"`
-	VoteAverage      float64  `json:"vote_average"`
-	VoteCount        int      `json:"vote_count"`
-	PosterPath       string   `json:"poster_path"`
-	BackdropPath     string   `json:"backdrop_path"`
-	GenreIDs         []int    `json:"genre_ids"`
-	Popularity       float64  `json:"popularity"`
-	OriginalLanguage string   `json:"original_language"`
+	ID               int     `json:"id"`
+	MediaType        string  `json:"media_type"`
+	Title            string  `json:"title"`
+	OriginalTitle    string  `json:"original_title"`
+	Name             string  `json:"name"`
+	OriginalName     string  `json:"original_name"`
+	Overview         string  `json:"overview"`
+	ReleaseDate      string  `json:"release_date"`
+	FirstAirDate     string  `json:"first_air_date"`
+	VoteAverage      float64 `json:"vote_average"`
+	VoteCount        int     `json:"vote_count"`
+	PosterPath       string  `json:"poster_path"`
+	BackdropPath     string  `json:"backdrop_path"`
+	GenreIDs         []int   `json:"genre_ids"`
+	Popularity       float64 `json:"popularity"`
+	OriginalLanguage string  `json:"original_language"`
 }
 
 type tmdbGenreListResponse struct {
@@ -68,27 +68,27 @@ type tmdbImagesResponse struct {
 }
 
 type tmdbDetailResponse struct {
-	ID               int     `json:"id"`
-	Title            string  `json:"title"`
-	OriginalTitle    string  `json:"original_title"`
-	Name             string  `json:"name"`
-	OriginalName     string  `json:"original_name"`
-	Overview         string  `json:"overview"`
-	Tagline          string  `json:"tagline"`
-	Status           string  `json:"status"`
-	ReleaseDate      string  `json:"release_date"`
-	FirstAirDate     string  `json:"first_air_date"`
-	Runtime          int     `json:"runtime"`
-	EpisodeRunTime   []int   `json:"episode_run_time"`
-	NumberOfSeasons  int     `json:"number_of_seasons"`
-	NumberOfEpisodes int     `json:"number_of_episodes"`
-	VoteAverage      float64 `json:"vote_average"`
-	VoteCount        int     `json:"vote_count"`
-	PosterPath       string  `json:"poster_path"`
-	BackdropPath     string  `json:"backdrop_path"`
-	Popularity       float64 `json:"popularity"`
-	OriginalLanguage string  `json:"original_language"`
-	Homepage         string  `json:"homepage"`
+	ID                  int     `json:"id"`
+	Title               string  `json:"title"`
+	OriginalTitle       string  `json:"original_title"`
+	Name                string  `json:"name"`
+	OriginalName        string  `json:"original_name"`
+	Overview            string  `json:"overview"`
+	Tagline             string  `json:"tagline"`
+	Status              string  `json:"status"`
+	ReleaseDate         string  `json:"release_date"`
+	FirstAirDate        string  `json:"first_air_date"`
+	Runtime             int     `json:"runtime"`
+	EpisodeRunTime      []int   `json:"episode_run_time"`
+	NumberOfSeasons     int     `json:"number_of_seasons"`
+	NumberOfEpisodes    int     `json:"number_of_episodes"`
+	VoteAverage         float64 `json:"vote_average"`
+	VoteCount           int     `json:"vote_count"`
+	PosterPath          string  `json:"poster_path"`
+	BackdropPath        string  `json:"backdrop_path"`
+	Popularity          float64 `json:"popularity"`
+	OriginalLanguage    string  `json:"original_language"`
+	Homepage            string  `json:"homepage"`
 	BelongsToCollection *struct {
 		ID           int    `json:"id"`
 		Name         string `json:"name"`
@@ -103,7 +103,7 @@ type tmdbDetailResponse struct {
 		AirDate      string `json:"air_date"`
 		EpisodeCount int    `json:"episode_count"`
 	} `json:"seasons"`
-	Genres           []struct {
+	Genres []struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 	} `json:"genres"`

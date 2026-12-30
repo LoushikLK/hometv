@@ -24,13 +24,13 @@ const (
 // Config holds runtime configuration for the stateless TMDB proxy.
 // No database, disk cache, or image storage is configured or used.
 type Config struct {
-	ListenAddr       string
-	TMDBBaseURL      string
-	TMDBAPIKey       string
-	TMDBReadToken    string
-	ClientAuthToken  string
-	AllowedOrigin    string
-	RequestTimeout   time.Duration
+	ListenAddr      string
+	TMDBBaseURL     string
+	TMDBAPIKey      string
+	TMDBReadToken   string
+	ClientAuthToken string
+	AllowedOrigin   string
+	RequestTimeout  time.Duration
 }
 
 // ConfigFromEnv loads proxy configuration strictly from environment variables.

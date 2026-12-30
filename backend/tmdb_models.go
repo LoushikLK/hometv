@@ -141,18 +141,18 @@ type HeroSelection struct {
 
 // HomepageSection represents a single data-driven section/rail on the homepage.
 type HomepageSection struct {
-	ID          string             `json:"id"`
-	Type        string             `json:"type"` // "rail", "genre_rail", "provider_rail", "discovery_rail"
-	Title       string             `json:"title"`
-	Subtitle    string             `json:"subtitle,omitempty"`
-	MediaType   string             `json:"mediaType,omitempty"` // "movie", "tv", "mixed"
-	GenreID     int                `json:"genreId,omitempty"`
-	Provider    *StreamingProvider `json:"provider,omitempty"`
-	Items       []Media            `json:"items"`
-	Page        int                `json:"page,omitempty"`
-	TotalPages  int                `json:"totalPages,omitempty"`
-	Stale       bool               `json:"stale,omitempty"`
-	UpdatedAt   int64              `json:"updatedAt,omitempty"`
+	ID         string             `json:"id"`
+	Type       string             `json:"type"` // "rail", "genre_rail", "provider_rail", "discovery_rail"
+	Title      string             `json:"title"`
+	Subtitle   string             `json:"subtitle,omitempty"`
+	MediaType  string             `json:"mediaType,omitempty"` // "movie", "tv", "mixed"
+	GenreID    int                `json:"genreId,omitempty"`
+	Provider   *StreamingProvider `json:"provider,omitempty"`
+	Items      []Media            `json:"items"`
+	Page       int                `json:"page,omitempty"`
+	TotalPages int                `json:"totalPages,omitempty"`
+	Stale      bool               `json:"stale,omitempty"`
+	UpdatedAt  int64              `json:"updatedAt,omitempty"`
 }
 
 // PagedMedia holds a paginated discovery or search result list.

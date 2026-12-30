@@ -360,6 +360,7 @@ export class DiscoverySettings {
     "proxyBaseUrl": string;
     "proxyAuthToken"?: string;
     "imageBaseUrl": string;
+    "bingeBaseUrl"?: string;
     "region": string;
     "language": string;
 
@@ -427,26 +428,26 @@ export class DiscoverySettings {
      * Creates a new DiscoverySettings instance from a string or object.
      */
     static createFrom($$source: any = {}): DiscoverySettings {
-        const $$createField9_0 = $$createType7;
-        const $$createField10_0 = $$createType8;
-        const $$createField13_0 = $$createType7;
+        const $$createField10_0 = $$createType7;
+        const $$createField11_0 = $$createType8;
         const $$createField14_0 = $$createType7;
-        const $$createField15_0 = $$createType9;
+        const $$createField15_0 = $$createType7;
+        const $$createField16_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("enabledSections" in $$parsedSource) {
-            $$parsedSource["enabledSections"] = $$createField9_0($$parsedSource["enabledSections"]);
+            $$parsedSource["enabledSections"] = $$createField10_0($$parsedSource["enabledSections"]);
         }
         if ("disabledProviderIds" in $$parsedSource) {
-            $$parsedSource["disabledProviderIds"] = $$createField10_0($$parsedSource["disabledProviderIds"]);
+            $$parsedSource["disabledProviderIds"] = $$createField11_0($$parsedSource["disabledProviderIds"]);
         }
         if ("watchHistoryIds" in $$parsedSource) {
-            $$parsedSource["watchHistoryIds"] = $$createField13_0($$parsedSource["watchHistoryIds"]);
+            $$parsedSource["watchHistoryIds"] = $$createField14_0($$parsedSource["watchHistoryIds"]);
         }
         if ("watchlistIds" in $$parsedSource) {
-            $$parsedSource["watchlistIds"] = $$createField14_0($$parsedSource["watchlistIds"]);
+            $$parsedSource["watchlistIds"] = $$createField15_0($$parsedSource["watchlistIds"]);
         }
         if ("ttls" in $$parsedSource) {
-            $$parsedSource["ttls"] = $$createField15_0($$parsedSource["ttls"]);
+            $$parsedSource["ttls"] = $$createField16_0($$parsedSource["ttls"]);
         }
         return new DiscoverySettings($$parsedSource as Partial<DiscoverySettings>);
     }
