@@ -1,5 +1,6 @@
 // HomeTV OS Application Entry Point (TypeScript)
 import { Backend, subscribeAppExited, subscribeFileOpProgress, subscribeNativePlayerState } from './services/backend';
+import { setRuntimeBingeBaseUrl } from './services/binge';
 import { nav, type NavAction } from './services/navigation';
 import { renderSidebar } from './components/sidebar';
 import { renderNavbar, updateNavbarClock } from './components/navbar';
@@ -57,6 +58,15 @@ async function init(): Promise<void> {
     }
   } catch (err) {
     console.warn('Could not load saved settings, using defaults:', err);
+  }
+
+  try {
+    const discCfg = await Backend.getDiscoverySettings();
+    if (discCfg?.bingeBaseUrl) {
+      setRuntimeBingeBaseUrl(discCfg.bingeBaseUrl);
+    }
+  } catch {
+    // Fallback to VITE_BINGE_BASE_URL or default when previewing without backend
   }
 
   applySettings(state.settings);

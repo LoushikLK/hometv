@@ -1,13 +1,14 @@
 // HomeTV Settings Interface (9 Categories, Split-Pane Liquid Glass, Remote-Only Usable) — TypeScript
 import { Backend } from '../services/backend';
 import {
-  BINGE_DEFAULT_BASE_URL,
   BINGE_SERVERS,
   BINGE_SUBTITLE_LANGS,
   clearAllStreamProgress,
   getBingeSettings,
+  getEnvBingeBaseUrl,
   resetBingeSettings,
   saveBingeSettings,
+  setRuntimeBingeBaseUrl,
 } from '../services/binge';
 import { nav } from '../services/navigation';
 import { showConfirmDialog, showErrorDialog } from '../components/dialog';
@@ -243,18 +244,18 @@ function populateCategory(
 
       void Promise.all([Backend.getDiscoverySettings(), Backend.getCacheStatus()]).then(([cfg, cache]) => {
         if (!document.contains(formWrap)) return;
+        if (cfg.bingeBaseUrl) setRuntimeBingeBaseUrl(cfg.bingeBaseUrl);
         formWrap.innerHTML = '';
 
-        const proxyRow = document.createElement('div');
-        proxyRow.className = 'setting-row glass-card';
-        proxyRow.innerHTML = `
-          <div style="flex:1;">
-            <div class="setting-title">TMDB Proxy Base URL</div>
-            <div class="setting-desc">Stateless proxy endpoint (e.g. http://localhost:8080). No metadata is stored on the server.</div>
-            <input id="disc-proxy-url" class="search-input" style="margin-top:8px;width:100%;max-width:460px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);" type="text" value="${cfg.proxyBaseUrl || ''}" placeholder="https://your-tmdb-proxy.example.com" data-focusable="true" data-focus-subtle="true" />
-          </div>
-        `;
-        formWrap.appendChild(proxyRow);
+        formWrap.appendChild(makeRow(
+          'TMDB Proxy Base URL',
+          cfg.proxyBaseUrl ? `${cfg.proxyBaseUrl} (via HOMETV_TMDB_PROXY_URL)` : 'Not configured — set HOMETV_TMDB_PROXY_URL in your environment or .env file.',
+          cfg.proxyBaseUrl ? 'Env Set' : 'Missing',
+          {
+            pillOn: Boolean(cfg.proxyBaseUrl),
+            onClick: () => showToast('Set HOMETV_TMDB_PROXY_URL in .env or environment and restart HomeTV.'),
+          }
+        ));
 
         const regionRow = document.createElement('div');
         regionRow.className = 'setting-row glass-card';
@@ -270,13 +271,12 @@ function populateCategory(
         `;
         formWrap.appendChild(regionRow);
 
-        formWrap.appendChild(makeRow('Save Discovery Settings', 'Persist proxy URL, region, and language locally.', 'Save', {
+        formWrap.appendChild(makeRow('Save Discovery Settings', 'Persist region and language locally. Proxy URL is loaded from environment.', 'Save', {
           pillOn: true,
           onClick: async () => {
-            const proxyUrl = formWrap.querySelector<HTMLInputElement>('#disc-proxy-url')?.value.trim() || '';
             const region = formWrap.querySelector<HTMLInputElement>('#disc-region')?.value.trim().toUpperCase() || 'IN';
             const language = formWrap.querySelector<HTMLInputElement>('#disc-lang')?.value.trim() || 'en-US';
-            await Backend.saveDiscoverySettings({ ...cfg, proxyBaseUrl: proxyUrl, region, language });
+            await Backend.saveDiscoverySettings({ ...cfg, region, language });
             showToast('Discovery settings saved', { type: 'success' });
           },
         }));
@@ -309,17 +309,17 @@ function populateCategory(
         formWrap.appendChild(bingeHeader);
 
         const bingeCfg = getBingeSettings();
+        const activeBingeUrl = getEnvBingeBaseUrl();
 
-        const bingeUrlRow = document.createElement('div');
-        bingeUrlRow.className = 'setting-row glass-card';
-        bingeUrlRow.innerHTML = `
-          <div style="flex:1;">
-            <div class="setting-title">BingeAPI Embed Base URL</div>
-            <div class="setting-desc">Default: ${BINGE_DEFAULT_BASE_URL}</div>
-            <input id="binge-base-url" class="search-input" style="margin-top:8px;width:100%;max-width:460px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);" type="text" value="${bingeCfg.baseUrl}" placeholder="${BINGE_DEFAULT_BASE_URL}" data-focusable="true" data-focus-subtle="true" />
-          </div>
-        `;
-        formWrap.appendChild(bingeUrlRow);
+        formWrap.appendChild(makeRow(
+          'BingeAPI Embed Base URL',
+          `${activeBingeUrl} (configure via HOMETV_BINGE_BASE_URL)`,
+          'Env',
+          {
+            pillOn: true,
+            onClick: () => showToast('Set HOMETV_BINGE_BASE_URL in .env or environment and restart HomeTV.'),
+          }
+        ));
 
         const bingeServerRow = document.createElement('div');
         bingeServerRow.className = 'setting-row glass-card';
@@ -358,14 +358,13 @@ function populateCategory(
           },
         }));
 
-        formWrap.appendChild(makeRow('Save Streaming Settings', 'Persist BingeAPI base URL, default server, and subtitle language.', 'Save', {
+        formWrap.appendChild(makeRow('Save Streaming Settings', 'Persist default server and subtitle language. Base URL is loaded from environment.', 'Save', {
           pillOn: true,
           onClick: () => {
-            const baseUrl = formWrap.querySelector<HTMLInputElement>('#binge-base-url')?.value.trim() || BINGE_DEFAULT_BASE_URL;
             const rawServer = formWrap.querySelector<HTMLSelectElement>('#binge-default-server')?.value || '';
             const defaultServerId = rawServer ? Number(rawServer) : null;
             const subtitleLang = formWrap.querySelector<HTMLSelectElement>('#binge-sub-lang')?.value ?? 'en';
-            saveBingeSettings({ baseUrl, defaultServerId, subtitleLang });
+            saveBingeSettings({ defaultServerId, subtitleLang });
             showToast('Streaming player settings saved', { type: 'success' });
           },
         }));

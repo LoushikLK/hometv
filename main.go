@@ -21,6 +21,7 @@ func init() {
 }
 
 func main() {
+	backend.LoadDotEnv()
 	frontendFS, err := fs.Sub(assets, "frontend/dist")
 	if err != nil {
 		log.Fatalf("Failed to mount embedded frontend assets: %v", err)

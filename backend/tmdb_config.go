@@ -35,6 +35,7 @@ type DiscoverySettings struct {
 	ProxyBaseURL         string        `json:"proxyBaseUrl"`
 	ProxyAuthToken       string        `json:"proxyAuthToken,omitempty"`
 	ImageBaseURL         string        `json:"imageBaseUrl"`
+	BingeBaseURL         string        `json:"bingeBaseUrl,omitempty"`
 	Region               string        `json:"region"`
 	Language             string        `json:"language"`
 	Timezone             string        `json:"timezone"` // "local" or IANA tz e.g. "Asia/Kolkata"
@@ -69,7 +70,7 @@ func DefaultDiscoveryTTLs() DiscoveryTTLs {
 
 // DefaultDiscoverySettings returns safe, offline-friendly defaults.
 func DefaultDiscoverySettings() DiscoverySettings {
-	return DiscoverySettings{
+	d := DiscoverySettings{
 		ProxyBaseURL:         "",
 		ImageBaseURL:         DefaultTMDBImageBaseURL,
 		Region:               DefaultDiscoveryRegion,
@@ -94,14 +95,18 @@ func DefaultDiscoverySettings() DiscoverySettings {
 		WatchlistIDs:        []string{},
 		TTLs:                DefaultDiscoveryTTLs(),
 	}
+	ApplyDiscoveryEnvOverrides(&d)
+	return d
 }
 
 // NormalizeDiscoverySettings fills missing fields and enforces safe bounds.
 func NormalizeDiscoverySettings(d *DiscoverySettings) {
 	def := DefaultDiscoverySettings()
+	ApplyDiscoveryEnvOverrides(d)
 	d.ProxyBaseURL = strings.TrimRight(strings.TrimSpace(d.ProxyBaseURL), "/")
 	d.ProxyAuthToken = strings.TrimSpace(d.ProxyAuthToken)
 	d.ImageBaseURL = strings.TrimRight(strings.TrimSpace(d.ImageBaseURL), "/")
+	d.BingeBaseURL = strings.TrimRight(strings.TrimSpace(d.BingeBaseURL), "/")
 	if d.ImageBaseURL == "" {
 		d.ImageBaseURL = def.ImageBaseURL
 	}

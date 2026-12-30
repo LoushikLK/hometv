@@ -454,6 +454,7 @@ export interface DiscoverySettings {
   proxyBaseUrl: string;
   proxyAuthToken?: string;
   imageBaseUrl: string;
+  bingeBaseUrl?: string;
   region: string;
   language: string;
   timezone: string;

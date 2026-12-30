@@ -65,6 +65,7 @@ type ConfigManager struct {
 
 // NewConfigManager creates a ConfigManager using XDG config directory (or a custom path for tests).
 func NewConfigManager(customPath string) (*ConfigManager, error) {
+	LoadDotEnv()
 	if customPath != "" {
 		return &ConfigManager{configPath: customPath}, nil
 	}
@@ -79,7 +80,7 @@ func NewConfigManager(customPath string) (*ConfigManager, error) {
 
 // DefaultSettings returns safe defaults tuned for 1080p TVs and modest hardware.
 func DefaultSettings() HomeTVSettings {
-	return HomeTVSettings{
+	defaults := HomeTVSettings{
 		Display: DisplaySettings{
 			LowEffects:      false,
 			SafeAreaPercent: 4,
@@ -104,6 +105,8 @@ func DefaultSettings() HomeTVSettings {
 		ResumePositions: map[string]float64{},
 		RemoteKeyMap:    map[string][]string{},
 	}
+	ApplyEnvOverrides(&defaults)
+	return defaults
 }
 
 // Validate normalizes and validates settings before persistence.
@@ -190,6 +193,7 @@ func (cm *ConfigManager) Load() (HomeTVSettings, error) {
 	if err := json.Unmarshal(data, &loaded); err != nil {
 		return defaults, err
 	}
+	ApplyEnvOverrides(&loaded)
 	if err := ValidateSettings(&loaded); err != nil {
 		return defaults, err
 	}

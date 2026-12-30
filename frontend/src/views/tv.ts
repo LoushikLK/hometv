@@ -400,58 +400,36 @@ function playChannelAt(index: number, opts: TVViewOptions): void {
 }
 
 function openIPTVSettingsDialog(container: HTMLElement, opts: TVViewOptions): void {
-  const defaultEPG = 'https://iptv-epg.org/files/epg-in.xml.gz';
-  const presets = [
-    { label: 'India (iptv-epg)', url: 'https://iptv-epg.org/files/epg-in.xml.gz' },
-    { label: 'USA (iptv-epg)', url: 'https://iptv-epg.org/files/epg-us.xml.gz' },
-    { label: 'UK (iptv-epg)', url: 'https://iptv-epg.org/files/epg-uk.xml.gz' },
-    { label: 'Canada (iptv-epg)', url: 'https://iptv-epg.org/files/epg-ca.xml.gz' },
-    { label: 'USA (EPGShare01)', url: 'https://epgshare01.online/epgshare01/epg_ripper_US1.xml.gz' },
-  ];
+  const activePlaylist = tvState.status?.playlistUrl || 'https://iptv-org.github.io/iptv/index.m3u';
+  const activeEPG = tvState.status?.epgUrl || 'https://iptv-epg.org/files/epg-in.xml.gz';
 
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <div class="fm-dialog-field">
-      <label for="iptv-m3u-in">M3U Playlist URL</label>
-      <input id="iptv-m3u-in" class="fm-dialog-input" type="url" data-focusable="true" value="${escapeHtml(tvState.status?.playlistUrl || 'https://iptv-org.github.io/iptv/index.m3u')}" />
+      <label>M3U Playlist URL <span style="opacity:0.65;">(HOMETV_IPTV_PLAYLIST_URL)</span></label>
+      <div class="fm-dialog-readonly">${escapeHtml(activePlaylist)}</div>
     </div>
     <div class="fm-dialog-field">
-      <label for="iptv-epg-in">XMLTV EPG Guide URL (.xml or .xml.gz)</label>
-      <input id="iptv-epg-in" class="fm-dialog-input" type="url" data-focusable="true" placeholder="${defaultEPG}" value="${escapeHtml(tvState.status?.epgUrl || defaultEPG)}" />
+      <label>XMLTV EPG Guide URL <span style="opacity:0.65;">(HOMETV_IPTV_EPG_URL)</span></label>
+      <div class="fm-dialog-readonly">${escapeHtml(activeEPG)}</div>
     </div>
-    <div class="fm-dialog-field">
-      <label>Quick Regional EPG Presets</label>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;" data-focus-group="epg-presets" data-focus-axis="horizontal">
-        ${presets.map((p, i) => `<button type="button" class="fm-tool-btn" data-epg-preset="${i}" data-focusable="true">${escapeHtml(p.label)}</button>`).join('')}
-      </div>
+    <div class="fm-dialog-field" style="font-size:12px;color:var(--text-muted);">
+      URLs are configured via environment variables or your <code>.env</code> file (see <code>.env.example</code>). Restart HomeTV after changing them, then refresh here.
     </div>
   `;
-  const m3uIn = wrap.querySelector<HTMLInputElement>('#iptv-m3u-in')!;
-  const epgIn = wrap.querySelector<HTMLInputElement>('#iptv-epg-in')!;
-
-  wrap.querySelectorAll<HTMLButtonElement>('[data-epg-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.getAttribute('data-epg-preset'));
-      if (presets[idx]) {
-        epgIn.value = presets[idx].url;
-        showToast(`Selected ${presets[idx].label}`);
-      }
-    });
-  });
 
   openDialog({
     title: 'IPTV Playlist & EPG Guide',
     subtitle: `${tvState.status?.totalChannels ?? 0} channels cached • ${tvState.status?.epgChannels ?? 0} with EPG`,
     bodyEl: wrap,
     actions: [
-      { label: 'Cancel', primary: false },
+      { label: 'Close', primary: false },
       {
-        label: 'Save & Refresh',
+        label: 'Refresh Now',
         primary: true,
         closeOnClick: false,
         onClick: async () => {
           try {
-            await Backend.saveIPTVSettings(m3uIn.value.trim(), epgIn.value.trim());
             closeDialog();
             showToast('Refreshing playlist & EPG...');
             tvState.status = await Backend.refreshIPTV(true);
@@ -460,7 +438,7 @@ function openIPTVSettingsDialog(container: HTMLElement, opts: TVViewOptions): vo
             renderShell(container, opts);
             showToast(`Loaded ${tvState.status.totalChannels} channels`, { type: 'success' });
           } catch (err) {
-            showErrorDialog('Invalid IPTV Settings', err instanceof Error ? err.message : String(err));
+            showErrorDialog('Refresh Failed', err instanceof Error ? err.message : String(err));
           }
         },
       },

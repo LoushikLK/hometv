@@ -32,6 +32,31 @@ export interface StreamProgressEntry {
 
 export const BINGE_DEFAULT_BASE_URL = 'https://bingeapi.st';
 
+let runtimeEnvBaseUrl: string | null = null;
+
+function readViteBingeBaseUrl(): string | null {
+  try {
+    const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    const raw = env?.VITE_BINGE_BASE_URL?.trim();
+    return raw ? normalizeBaseUrl(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setRuntimeBingeBaseUrl(url?: string | null): void {
+  const trimmed = (url || '').trim();
+  runtimeEnvBaseUrl = trimmed ? normalizeBaseUrl(trimmed) : null;
+}
+
+export function getEnvBingeBaseUrl(): string {
+  return runtimeEnvBaseUrl || readViteBingeBaseUrl() || BINGE_DEFAULT_BASE_URL;
+}
+
+export function hasEnvBingeBaseUrl(): boolean {
+  return Boolean(runtimeEnvBaseUrl || readViteBingeBaseUrl());
+}
+
 // All 14 BingeAPI backend servers in recommended priority order (4K-capable first, then HD).
 export const BINGE_SERVERS: readonly BingeServer[] = [
   { id: 80, name: 'Sirius', quality: '4K', label: 'Sirius 4K', description: 'Primary ultra-HD server' },
@@ -97,15 +122,16 @@ export function normalizeHexColor(raw: string): string {
 }
 
 export function getBingeSettings(): BingeSettings {
+  const envUrl = getEnvBingeBaseUrl();
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { ...DEFAULT_BINGE_SETTINGS };
+    if (!raw) return { ...DEFAULT_BINGE_SETTINGS, baseUrl: envUrl };
     const parsed = JSON.parse(raw) as Partial<BingeSettings>;
     const serverId = typeof parsed.defaultServerId === 'number' && BINGE_SERVERS.some((s) => s.id === parsed.defaultServerId)
       ? parsed.defaultServerId
       : null;
     return {
-      baseUrl: normalizeBaseUrl(parsed.baseUrl ?? DEFAULT_BINGE_SETTINGS.baseUrl),
+      baseUrl: envUrl,
       defaultServerId: serverId,
       autoplay: parsed.autoplay !== undefined ? Boolean(parsed.autoplay) : DEFAULT_BINGE_SETTINGS.autoplay,
       accentColor: normalizeHexColor(parsed.accentColor ?? DEFAULT_BINGE_SETTINGS.accentColor),
@@ -113,14 +139,14 @@ export function getBingeSettings(): BingeSettings {
       resumeEnabled: parsed.resumeEnabled !== undefined ? Boolean(parsed.resumeEnabled) : DEFAULT_BINGE_SETTINGS.resumeEnabled,
     };
   } catch {
-    return { ...DEFAULT_BINGE_SETTINGS };
+    return { ...DEFAULT_BINGE_SETTINGS, baseUrl: envUrl };
   }
 }
 
 export function saveBingeSettings(next: Partial<BingeSettings>): BingeSettings {
   const current = getBingeSettings();
   const merged: BingeSettings = {
-    baseUrl: normalizeBaseUrl(next.baseUrl ?? current.baseUrl),
+    baseUrl: getEnvBingeBaseUrl(),
     defaultServerId:
       next.defaultServerId === undefined
         ? current.defaultServerId
@@ -146,7 +172,7 @@ export function resetBingeSettings(): BingeSettings {
   } catch {
     // ignore
   }
-  return { ...DEFAULT_BINGE_SETTINGS };
+  return { ...DEFAULT_BINGE_SETTINGS, baseUrl: getEnvBingeBaseUrl() };
 }
 
 export function getBingeServerById(id: number | null | undefined): BingeServer | null {
