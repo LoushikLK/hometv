@@ -79,32 +79,17 @@ func DefaultDiscoverySettings() DiscoverySettings {
 		ImageConcurrency:     4,
 		BackgroundRefreshMin: 30,
 		EnabledSections: []string{
-			"trending_movies",
-			"trending_tv",
 			"popular_movies",
 			"popular_tv",
 			"top_rated_movies",
 			"top_rated_tv",
-			"now_playing_movies",
-			"upcoming_movies",
-			"on_the_air_tv",
-			"airing_today_tv",
 			"indian_movies",
-			"indian_tv",
-			"hidden_gems",
-			"popular_animation",
-			"popular_documentaries",
-			"popular_horror",
-			"popular_action",
-			"popular_scifi",
-			"family_movies",
-			"popular_anime",
 			"providers",
 			"genres",
 		},
 		DisabledProviderIDs: []int{},
-		MaxGenreRails:       8,
-		MaxProviderRails:    6,
+		MaxGenreRails:       5,
+		MaxProviderRails:    5,
 		WatchHistoryIDs:     []string{},
 		WatchlistIDs:        []string{},
 		TTLs:                DefaultDiscoveryTTLs(),
@@ -153,10 +138,10 @@ func NormalizeDiscoverySettings(d *DiscoverySettings) {
 	if d.DisabledProviderIDs == nil {
 		d.DisabledProviderIDs = []int{}
 	}
-	if d.MaxGenreRails < 0 {
+	if d.MaxGenreRails <= 0 {
 		d.MaxGenreRails = def.MaxGenreRails
 	}
-	if d.MaxProviderRails < 0 {
+	if d.MaxProviderRails <= 0 {
 		d.MaxProviderRails = def.MaxProviderRails
 	}
 	if d.WatchHistoryIDs == nil {

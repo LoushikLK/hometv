@@ -73,6 +73,7 @@ class NavigationManager {
   private groupMemory = new Map<string, HTMLElement>();
   private scopeStack: FocusScope[] = [];
   private handlers: NavigationHandlers = {};
+  private actionInterceptor: ((action: NavAction) => boolean | void) | null = null;
   private _boundKeyDown = this._handleKeyDown.bind(this);
   private _boundWindowFocus = this._handleWindowFocus.bind(this);
   private _initialized = false;
@@ -104,6 +105,10 @@ class NavigationManager {
 
   setRawKeyListener(fn: ((info: RawKeyInfo) => void) | null): void {
     this.handlers.onRawKey = fn;
+  }
+
+  setActionInterceptor(fn: ((action: NavAction) => boolean | void) | null): void {
+    this.actionInterceptor = fn;
   }
 
   setContextHandlers(fns: {
@@ -269,6 +274,10 @@ class NavigationManager {
 
     e.preventDefault();
     e.stopPropagation();
+
+    if (this.actionInterceptor && this.actionInterceptor(action)) {
+      return;
+    }
 
     switch (action) {
       case 'up':

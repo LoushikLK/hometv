@@ -213,6 +213,7 @@ export function buildBingeEmbedUrl(opts: BuildEmbedUrlOptions): string {
   const subLang = opts.subtitleLang !== undefined ? opts.subtitleLang : settings.subtitleLang;
   if (subLang) {
     params.set('sub_lang', subLang);
+    params.set('sub_os', '1');
   }
   const resume = opts.resume !== undefined ? opts.resume : settings.resumeEnabled;
   params.set('resume', resume ? '1' : '0');
@@ -313,6 +314,41 @@ export function clearAllStreamProgress(): void {
 
 // --- PostMessage Event Parsing & Commands ---
 
+export type BingePlayerCommand =
+  | 'play'
+  | 'pause'
+  | 'toggle'
+  | 'seek'
+  | 'volume'
+  | 'mute'
+  | 'unmute'
+  | 'fullscreen'
+  | 'exitfullscreen';
+
+/**
+ * Sends a playback control command to the embedded BingeAPI iframe player
+ * via its official `postMessage` command API.
+ */
+export function sendBingeCommand(
+  iframe: HTMLIFrameElement | null,
+  command: BingePlayerCommand,
+  value?: number,
+  targetOrigin = '*'
+): boolean {
+  if (!iframe?.contentWindow) return false;
+  try {
+    const msg: { source: string; command: BingePlayerCommand; value?: number } = {
+      source: 'bingeapi_player_command',
+      command,
+    };
+    if (value !== undefined) msg.value = value;
+    iframe.contentWindow.postMessage(msg, targetOrigin || '*');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export interface BingePlayerEvent {
   type: 'play' | 'pause' | 'timeupdate' | 'ended' | 'error' | 'server' | 'ready' | 'unknown';
   currentTime?: number;
@@ -347,7 +383,13 @@ export function parseBingePostMessage(data: unknown): BingePlayerEvent | null {
   if (!obj) return null;
 
   const rawEvent = String(obj.event ?? obj.type ?? obj.action ?? '').toLowerCase();
-  const payload = (obj.data && typeof obj.data === 'object' ? obj.data : obj) as Record<string, unknown>;
+  const payload = (
+    obj.info && typeof obj.info === 'object'
+      ? obj.info
+      : obj.data && typeof obj.data === 'object'
+        ? obj.data
+        : obj
+  ) as Record<string, unknown>;
 
   if (!rawEvent) return null;
 
@@ -357,7 +399,9 @@ export function parseBingePostMessage(data: unknown): BingePlayerEvent | null {
       ? payload.time
       : typeof payload.position === 'number'
         ? payload.position
-        : undefined;
+        : typeof payload.seconds === 'number'
+          ? payload.seconds
+          : undefined;
 
   const duration = typeof payload.duration === 'number' ? payload.duration : undefined;
 

@@ -148,10 +148,13 @@ func TestHomepageCacheDedupeOfflineAndFilters(t *testing.T) {
 	if len(hp.Providers) != 2 {
 		t.Fatalf("expected 2 dynamic providers, got %d", len(hp.Providers))
 	}
-	// Verify deduplication within a rail
+	// Verify trending rails are NOT duplicated below hero, upcoming is removed, and popular_movies is deduped
 	for _, sec := range hp.Sections {
-		if sec.ID == "trending_movies" && len(sec.Items) != 2 {
-			t.Fatalf("expected deduped trending_movies len=2, got %d", len(sec.Items))
+		if sec.ID == "trending_movies" || sec.ID == "trending_tv" || sec.ID == "upcoming_movies" {
+			t.Fatalf("expected %s to be omitted from homepage sections", sec.ID)
+		}
+		if sec.ID == "popular_movies" && len(sec.Items) != 2 {
+			t.Fatalf("expected deduped popular_movies len=2, got %d", len(sec.Items))
 		}
 	}
 

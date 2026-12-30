@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const homepageSchemaVersion = 1
+const homepageSchemaVersion = 3
 
 // Raw TMDB JSON structures (kept internal; never exposed directly to frontend).
 type tmdbListResponse struct {
@@ -1556,6 +1556,40 @@ func sectionEnabled(enabledList []string, id string) bool {
 	return false
 }
 
+func prioritizeGenres(genres []Genre) []Genre {
+	preferred := map[string]int{
+		"action":          1,
+		"comedy":          2,
+		"drama":           3,
+		"thriller":        4,
+		"science fiction": 5,
+		"animation":       6,
+		"horror":          7,
+		"adventure":       8,
+		"crime":           9,
+		"romance":         10,
+	}
+	out := make([]Genre, len(genres))
+	copy(out, genres)
+	// Stable selection order: preferred popular genres first, keeping TMDB order within ties.
+	for i := 0; i < len(out); i++ {
+		for j := i + 1; j < len(out); j++ {
+			pi := preferred[strings.ToLower(out[i].Name)]
+			pj := preferred[strings.ToLower(out[j].Name)]
+			if pi == 0 {
+				pi = 999
+			}
+			if pj == 0 {
+				pj = 999
+			}
+			if pj < pi {
+				out[i], out[j] = out[j], out[i]
+			}
+		}
+	}
+	return out
+}
+
 func (s *DiscoveryService) buildHomepage(ctx context.Context, settings DiscoverySettings, force bool) HomepagePayload {
 	now := s.nowFunc().Unix()
 	hero := s.GetHeroBanner(ctx, force)
@@ -1582,24 +1616,12 @@ func (s *DiscoveryService) buildHomepage(ctx context.Context, settings Discovery
 		})
 	}
 
-	// Core Homepage Rails
-	if sectionEnabled(settings.EnabledSections, "trending_movies") {
-		addRail("trending_movies", "rail", "Trending Movies", "Today's most talked-about films", "movie", s.GetTrendingMovies(ctx))
-	}
-	if sectionEnabled(settings.EnabledSections, "trending_tv") {
-		addRail("trending_tv", "rail", "Trending TV Shows", "Series everyone is watching", "tv", s.GetTrendingTVShows(ctx))
-	}
+	// Core Homepage Rails (trending stays strictly in the main hero banner; upcoming is omitted)
 	if sectionEnabled(settings.EnabledSections, "popular_movies") {
 		addRail("popular_movies", "rail", "Popular Movies", "Audience favorites", "movie", s.GetPopularMovies(ctx, 1))
 	}
 	if sectionEnabled(settings.EnabledSections, "popular_tv") {
-		addRail("popular_tv", "rail", "Popular TV Shows", "Top trending series", "tv", s.GetPopularTVShows(ctx, 1))
-	}
-	if sectionEnabled(settings.EnabledSections, "now_playing_movies") {
-		addRail("now_playing_movies", "rail", "Now Playing", "In theaters now", "movie", s.GetNowPlayingMovies(ctx, 1))
-	}
-	if sectionEnabled(settings.EnabledSections, "upcoming_movies") {
-		addRail("upcoming_movies", "rail", "Upcoming Movies", "Coming soon to theaters", "movie", s.GetUpcomingMovies(ctx, 1))
+		addRail("popular_tv", "rail", "Popular TV Shows", "Top series to watch", "tv", s.GetPopularTVShows(ctx, 1))
 	}
 	if sectionEnabled(settings.EnabledSections, "top_rated_movies") {
 		addRail("top_rated_movies", "rail", "Top Rated Movies", "Critically acclaimed cinema", "movie", s.GetTopRatedMovies(ctx, 1))
@@ -1607,14 +1629,8 @@ func (s *DiscoveryService) buildHomepage(ctx context.Context, settings Discovery
 	if sectionEnabled(settings.EnabledSections, "top_rated_tv") {
 		addRail("top_rated_tv", "rail", "Top Rated TV Shows", "Highest rated series", "tv", s.GetTopRatedTVShows(ctx, 1))
 	}
-	if sectionEnabled(settings.EnabledSections, "on_the_air_tv") {
-		addRail("on_the_air_tv", "rail", "Currently Airing TV", "New episodes releasing", "tv", s.GetOnTheAirTVShows(ctx, 1))
-	}
-	if sectionEnabled(settings.EnabledSections, "airing_today_tv") {
-		addRail("airing_today_tv", "rail", "Airing Today", "Fresh episodes today", "tv", s.GetAiringTodayTVShows(ctx, 1))
-	}
 
-	// Local Personalization: Recommended for You / Watchlist (never sent to proxy)
+	// Local Personalization: Watchlist (never sent to proxy)
 	if len(settings.WatchlistIDs) > 0 {
 		wl := make([]Media, 0, len(settings.WatchlistIDs))
 		for _, id := range settings.WatchlistIDs {
@@ -1634,7 +1650,7 @@ func (s *DiscoveryService) buildHomepage(ctx context.Context, settings Discovery
 		}
 	}
 
-	// Regional & Curated Discovery Rails
+	// Regional Discovery Rail
 	if sectionEnabled(settings.EnabledSections, "indian_movies") {
 		q := s.baseQuery(1)
 		q.Set("with_origin_country", "IN")
@@ -1642,59 +1658,19 @@ func (s *DiscoveryService) buildHomepage(ctx context.Context, settings Discovery
 		addRail("indian_movies", "discovery_rail", "Popular Indian Movies", "Trending cinema from India", "movie",
 			s.fetchCachedList(ctx, "discover:indian_movies:"+settings.Language, "/discover/movie", q, "movie", settings.TTLs.PopularSeconds, force))
 	}
-	if sectionEnabled(settings.EnabledSections, "indian_tv") {
-		q := s.baseQuery(1)
-		q.Set("with_origin_country", "IN")
-		q.Set("sort_by", "popularity.desc")
-		addRail("indian_tv", "discovery_rail", "Popular Indian TV Shows", "Series & originals from India", "tv",
-			s.fetchCachedList(ctx, "discover:indian_tv:"+settings.Language, "/discover/tv", q, "tv", settings.TTLs.PopularSeconds, force))
-	}
-	if sectionEnabled(settings.EnabledSections, "hidden_gems") {
-		q := s.baseQuery(1)
-		q.Set("vote_average.gte", "7.8")
-		q.Set("vote_count.gte", "150")
-		q.Set("vote_count.lte", "2500")
-		q.Set("sort_by", "vote_average.desc")
-		addRail("hidden_gems", "discovery_rail", "Hidden Gems", "Highly rated lesser-known films", "movie",
-			s.fetchCachedList(ctx, "discover:hidden_gems:"+settings.Language, "/discover/movie", q, "movie", settings.TTLs.PopularSeconds, force))
-	}
 
-	// Dynamic Genre-Based Discovery Rails (matched strictly from TMDB's returned genre list)
-	if sectionEnabled(settings.EnabledSections, "genres") && settings.MaxGenreRails > 0 {
-		genreLimit := settings.MaxGenreRails
-		if genreLimit > len(movieGenres) {
-			genreLimit = len(movieGenres)
-		}
-		for i := 0; i < genreLimit; i++ {
-			g := movieGenres[i]
-			page := s.GetMoviesByGenre(ctx, g.ID, 1)
-			if len(page.Items) == 0 {
-				continue
-			}
-			sections = append(sections, HomepageSection{
-				ID:         fmt.Sprintf("genre_movie_%d", g.ID),
-				Type:       "genre_rail",
-				Title:      g.Name,
-				Subtitle:   "Movie genre",
-				MediaType:  "movie",
-				GenreID:    g.ID,
-				Items:      page.Items,
-				Page:       page.Page,
-				TotalPages: page.TotalPages,
-				Stale:      page.Stale,
-				UpdatedAt:  page.UpdatedAt,
-			})
-		}
-	}
-
-	// Dynamic OTT / Streaming Provider Rails (strictly from TMDB's region-specific provider list)
+	// Popular Streaming Services Rails (top enabled OTT providers by TMDB display priority)
 	if sectionEnabled(settings.EnabledSections, "providers") && settings.MaxProviderRails > 0 {
+		maxProv := settings.MaxProviderRails
+		if maxProv > 5 {
+			maxProv = 5
+		}
 		added := 0
 		for _, p := range providers {
 			if !p.Enabled {
 				continue
 			}
-			if added >= settings.MaxProviderRails {
+			if added >= maxProv {
 				break
 			}
 			page := s.GetMoviesByProvider(ctx, p.ProviderID, settings.Region, 1)
@@ -1706,9 +1682,42 @@ func (s *DiscoveryService) buildHomepage(ctx context.Context, settings Discovery
 				ID:         fmt.Sprintf("provider_%d_%s", p.ProviderID, settings.Region),
 				Type:       "provider_rail",
 				Title:      fmt.Sprintf("Popular on %s", p.Name),
-				Subtitle:   fmt.Sprintf("Availability metadata • Region %s", settings.Region),
+				Subtitle:   fmt.Sprintf("Streaming availability • Region %s", settings.Region),
 				MediaType:  "movie",
 				Provider:   &pc,
+				Items:      page.Items,
+				Page:       page.Page,
+				TotalPages: page.TotalPages,
+				Stale:      page.Stale,
+				UpdatedAt:  page.UpdatedAt,
+			})
+			added++
+		}
+	}
+
+	// Popular Genre Rails (matched strictly from TMDB's returned genre list)
+	if sectionEnabled(settings.EnabledSections, "genres") && settings.MaxGenreRails > 0 {
+		genreLimit := settings.MaxGenreRails
+		if genreLimit > 5 {
+			genreLimit = 5
+		}
+		orderedGenres := prioritizeGenres(movieGenres)
+		added := 0
+		for _, g := range orderedGenres {
+			if added >= genreLimit {
+				break
+			}
+			page := s.GetMoviesByGenre(ctx, g.ID, 1)
+			if len(page.Items) == 0 {
+				continue
+			}
+			sections = append(sections, HomepageSection{
+				ID:         fmt.Sprintf("genre_movie_%d", g.ID),
+				Type:       "genre_rail",
+				Title:      fmt.Sprintf("%s Movies", g.Name),
+				Subtitle:   "Browse by genre",
+				MediaType:  "movie",
+				GenreID:    g.ID,
 				Items:      page.Items,
 				Page:       page.Page,
 				TotalPages: page.TotalPages,

@@ -3,6 +3,7 @@ import { Backend } from '../services/backend';
 import { nav } from '../services/navigation';
 import { closeDialog, openDialog, showErrorDialog } from '../components/dialog';
 import { openPlayer } from '../components/player';
+import { createOnScreenKeyboard } from '../components/keyboard';
 import { showToast } from '../components/toast';
 import type { IPTVChannel, IPTVGroup, IPTVStatus } from '../types';
 
@@ -135,16 +136,67 @@ function renderShell(container: HTMLElement, opts: TVViewOptions): void {
   search.placeholder = `Search ${tvState.status?.totalChannels ?? 0} live channels...`;
   search.value = tvState.query;
   search.setAttribute('data-focusable', 'true');
+
+  const kbdToggle = document.createElement('button');
+  kbdToggle.type = 'button';
+  kbdToggle.className = 'fm-tool-btn';
+  kbdToggle.setAttribute('data-focusable', 'true');
+  kbdToggle.textContent = '⌨ Keyboard';
+
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'fm-tool-btn';
+  clearBtn.setAttribute('data-focusable', 'true');
+  clearBtn.textContent = 'Clear';
+  clearBtn.style.display = tvState.query.length > 0 ? 'inline-flex' : 'none';
+
+  const kbdSlot = document.createElement('div');
+  kbdSlot.className = 'library-kbd-slot';
+  kbdSlot.style.display = 'none';
+  let kbdOpen = false;
+  const setKbdOpen = (open: boolean) => {
+    kbdOpen = open;
+    kbdSlot.style.display = open ? 'block' : 'none';
+    kbdToggle.classList.toggle('active', open);
+  };
+
   let searchTimer: number | null = null;
-  search.addEventListener('input', () => {
-    tvState.query = search.value;
+  const scheduleTVSearch = (raw: string, immediate: boolean) => {
+    tvState.query = raw;
+    clearBtn.style.display = raw.length > 0 ? 'inline-flex' : 'none';
     if (searchTimer !== null) window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(async () => {
-      await loadChannels(false);
-      renderChannelGrid(gridWrap, container, opts);
-    }, 220);
+    if (immediate) {
+      void loadChannels(false).then(() => renderChannelGrid(gridWrap, container, opts));
+    } else {
+      searchTimer = window.setTimeout(async () => {
+        await loadChannels(false);
+        renderChannelGrid(gridWrap, container, opts);
+      }, 220);
+    }
+  };
+
+  kbdSlot.appendChild(createOnScreenKeyboard({
+    groupId: 'tv-search-kbd',
+    input: search,
+    onChange: (val) => scheduleTVSearch(val, false),
+    onSubmit: (val) => scheduleTVSearch(val, true),
+    submitLabel: 'Search',
+  }));
+
+  search.addEventListener('focus', () => setKbdOpen(true));
+  search.addEventListener('input', () => scheduleTVSearch(search.value, false));
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') scheduleTVSearch(search.value, true);
   });
+  kbdToggle.addEventListener('click', () => setKbdOpen(!kbdOpen));
+  clearBtn.addEventListener('click', () => {
+    search.value = '';
+    scheduleTVSearch('', true);
+  });
+
   toolbar.appendChild(search);
+  toolbar.appendChild(kbdToggle);
+  toolbar.appendChild(clearBtn);
 
   const actions = document.createElement('div');
   actions.className = 'tv-toolbar-actions';
@@ -178,6 +230,7 @@ function renderShell(container: HTMLElement, opts: TVViewOptions): void {
 
   toolbar.appendChild(actions);
   content.appendChild(toolbar);
+  content.appendChild(kbdSlot);
 
   const gridWrap = document.createElement('div');
   gridWrap.style.display = 'flex';

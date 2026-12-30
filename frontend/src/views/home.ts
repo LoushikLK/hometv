@@ -15,7 +15,7 @@ import { createCinematicBackdrop } from '../services/artwork';
 import { openMediaDetailDialog } from '../components/dialog';
 import { openPlayer } from '../components/player';
 import { loadCustomApps } from './category';
-import type { AppEntry, GenreItem, HomepagePayload, MovieItem, RouteId, ShowItem, StreamingProvider } from '../types';
+import type { AppEntry, GenreItem, HomepagePayload, IPTVChannel, MovieItem, RouteId, ShowItem, StreamingProvider } from '../types';
 
 export function renderHomeView(
   container: HTMLElement,
@@ -58,6 +58,12 @@ export function renderHomeView(
     appsRow.classList.add('home-content-above-hero');
     stack.appendChild(appsRow);
   }
+
+  // Favorite Live Channels Slot (directly accessible from Home)
+  const favoriteChannelsSlot = document.createElement('div');
+  favoriteChannelsSlot.className = 'home-content-above-hero';
+  stack.appendChild(favoriteChannelsSlot);
+  void loadFavoriteChannelsRail(favoriteChannelsSlot, stack, onNavigate);
 
   // Dynamic TMDB Discovery Rails Slot (horizontal 16:9 cards)
   const discoverySlot = document.createElement('div');
@@ -216,6 +222,179 @@ function renderDiscoveryPayload(
     }));
   }
   discoverySlot.appendChild(filterResultSlot);
+}
+
+function escapeHtml(str: string): string {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[m] ?? m));
+}
+
+function channelInitials(name: string): string {
+  const words = name.replace(/[^a-zA-Z0-9 ]+/g, '').trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase() || 'TV';
+}
+
+function formatClock(ms: number): string {
+  try {
+    return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function progProgress(startMs?: number, stopMs?: number): number {
+  if (!startMs || !stopMs || stopMs <= startMs) return 0;
+  const now = Date.now();
+  if (now <= startMs) return 0;
+  if (now >= stopMs) return 100;
+  return Math.round(((now - startMs) / (stopMs - startMs)) * 100);
+}
+
+async function loadFavoriteChannelsRail(
+  slot: HTMLElement,
+  root: HTMLElement,
+  onNavigate: (route: RouteId) => void
+): Promise<void> {
+  try {
+    let status = await Backend.getIPTVStatus();
+    if (!document.contains(root)) return;
+    if (status.favoriteCount === 0) {
+      slot.innerHTML = '';
+      slot.appendChild(createEmptyFavoriteChannelsRow(onNavigate));
+      return;
+    }
+    if (!status.loaded) {
+      status = await Backend.refreshIPTV(false);
+      if (!document.contains(root)) return;
+    }
+    const page = await Backend.queryIPTVChannels('Favorites', '', 0, 24);
+    if (!document.contains(root)) return;
+    const channels = page.channels || [];
+    slot.innerHTML = '';
+    if (channels.length === 0) {
+      slot.appendChild(createEmptyFavoriteChannelsRow(onNavigate));
+      return;
+    }
+    slot.appendChild(createFavoriteChannelsRow(channels, onNavigate));
+  } catch {
+    if (document.contains(root)) {
+      slot.innerHTML = '';
+      slot.appendChild(createEmptyFavoriteChannelsRow(onNavigate));
+    }
+  }
+}
+
+function createEmptyFavoriteChannelsRow(onNavigate: (route: RouteId) => void): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'content-row home-fav-channels-row';
+  section.innerHTML = `
+    <div class="row-header">
+      <h2 class="row-title">Favorite Channels</h2>
+      <span class="row-subtitle">Quick access to Live TV</span>
+    </div>
+    <div class="empty-row-card glass-card" data-focus-group="home-fav-channels" data-focus-axis="horizontal">
+      <div class="empty-row-text">
+        <h3>No favorite channels yet</h3>
+        <p>Open Live TV and select <strong>☆ Favorite</strong> on any channel to pin it here for one-click playback from Home.</p>
+      </div>
+      <button type="button" class="btn-secondary glass-pill" data-focusable="true">
+        <span>Open Live TV</span>
+      </button>
+    </div>
+  `;
+  section.querySelector('button')?.addEventListener('click', () => onNavigate('tv'));
+  return section;
+}
+
+function createFavoriteChannelsRow(
+  channels: IPTVChannel[],
+  onNavigate: (route: RouteId) => void
+): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'content-row home-fav-channels-row';
+
+  const header = document.createElement('div');
+  header.className = 'row-header';
+  header.innerHTML = `
+    <h2 class="row-title">Favorite Channels</h2>
+    <div class="home-fav-header-meta">
+      <span class="row-subtitle">${channels.length} saved • Press OK to watch live</span>
+      <button type="button" class="home-fav-all-btn" data-focusable="true" data-focus-subtle="true">Live TV →</button>
+    </div>
+  `;
+  header.querySelector('.home-fav-all-btn')?.addEventListener('click', () => onNavigate('tv'));
+  section.appendChild(header);
+
+  const track = document.createElement('div');
+  track.className = 'row-track home-fav-track';
+  track.setAttribute('data-focus-group', 'home-fav-channels');
+  track.setAttribute('data-focus-axis', 'horizontal');
+
+  const playChannelAt = (index: number) => {
+    const ch = channels[index];
+    if (!ch) return;
+    const sub = ch.now
+      ? `${ch.now.title} (${formatClock(ch.now.startMs)} – ${formatClock(ch.now.stopMs)})${ch.next ? ` • Next: ${ch.next.title}` : ''}`
+      : `${ch.group}${ch.country ? ` • ${ch.country}` : ''}`;
+
+    openPlayer({
+      kind: 'live',
+      title: ch.name,
+      subtitle: sub,
+      src: ch.url,
+      rawStreamUrl: ch.url,
+      accent: '#21C8A8',
+      secondary: '#0E2428',
+      scene: 'aurora',
+      onPrev: channels.length > 1 ? () => playChannelAt((index - 1 + channels.length) % channels.length) : undefined,
+      onNext: channels.length > 1 ? () => playChannelAt((index + 1) % channels.length) : undefined,
+    });
+  };
+
+  channels.forEach((ch, idx) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'tv-card home-fav-card glass-card';
+    card.setAttribute('data-focusable', 'true');
+
+    const initials = channelInitials(ch.name);
+    const pct = progProgress(ch.now?.startMs, ch.now?.stopMs);
+    const epgText = ch.now
+      ? `${formatClock(ch.now.startMs)} • ${ch.now.title}`
+      : ch.next
+        ? `Next ${formatClock(ch.next.startMs)}: ${ch.next.title}`
+        : `${ch.group}${ch.country ? ` • ${ch.country}` : ''}`;
+
+    card.innerHTML = `
+      <div class="tv-card-top">
+        <div class="tv-card-logo">
+          ${ch.logo ? `<img src="${escapeHtml(ch.logo)}" loading="lazy" alt="" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />` : escapeHtml(initials)}
+        </div>
+        <div class="tv-card-titles">
+          <div class="tv-card-name" title="${escapeHtml(ch.name)}">${escapeHtml(ch.name)}</div>
+          <div class="tv-card-meta">
+            <span class="tv-live-dot" style="width:6px;height:6px;box-shadow:none;"></span>
+            <span>${escapeHtml(ch.group)}</span>
+            <span class="tv-fav-star">★</span>
+          </div>
+        </div>
+      </div>
+      <div class="tv-card-epg">${escapeHtml(epgText)}</div>
+      ${ch.now ? `<div class="tv-card-progress"><div class="tv-card-progress-fill" style="width:${pct}%"></div></div>` : ''}
+    `;
+
+    card.addEventListener('click', () => playChannelAt(idx));
+    track.appendChild(card);
+  });
+
+  section.appendChild(track);
+  return section;
 }
 
 export function showMovieDetail(movie: MovieItem, apps: AppEntry[], onLaunchApp: (app: AppEntry) => void): void {

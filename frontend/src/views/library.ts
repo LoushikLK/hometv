@@ -1,6 +1,7 @@
-// HomeTV OS Movies & TV Shows Library Views (100% Live TMDB API + Local Cache)
+// HomeTV OS Movies & TV Shows Library Views (100% Live TMDB API + Local Cache + Remote Search)
 import { Backend } from '../services/backend';
 import { createDiscoveryPosterCard, openDiscoveryDetails } from '../components/discovery';
+import { createOnScreenKeyboard } from '../components/keyboard';
 import type { AppEntry, DiscoveryMedia, GenreItem } from '../types';
 
 type MediaFilterKey = 'all' | 'trending' | 'popular' | `genre:${number}`;
@@ -40,6 +41,66 @@ export function renderMoviesView(
     <span class="row-subtitle" id="movies-library-count">Loading library...</span>
   `;
   wrap.appendChild(header);
+
+  // Inline Search Bar + Collapsible Remote On-Screen Keyboard
+  const searchRow = document.createElement('div');
+  searchRow.className = 'library-search-row';
+  searchRow.innerHTML = `
+    <div class="search-bar-wrap glass-card library-search-bar" data-focus-group="movie-search" data-focus-axis="horizontal">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="movies-search-input" class="search-input" type="text" placeholder="Search movies..." data-focusable="true" data-focus-subtle="true" />
+      <button type="button" class="filter-chip" id="movies-kbd-toggle" data-focusable="true" data-focus-subtle="true">⌨ Keyboard</button>
+      <button type="button" class="filter-chip" id="movies-search-clear" data-focusable="true" data-focus-subtle="true" style="display:none;">Clear</button>
+    </div>
+  `;
+  const searchInput = searchRow.querySelector<HTMLInputElement>('#movies-search-input')!;
+  const kbdToggle = searchRow.querySelector<HTMLButtonElement>('#movies-kbd-toggle')!;
+  const searchClear = searchRow.querySelector<HTMLButtonElement>('#movies-search-clear')!;
+
+  const kbdSlot = document.createElement('div');
+  kbdSlot.className = 'library-kbd-slot';
+  kbdSlot.style.display = 'none';
+  let searchQuery = '';
+  let searchDebounce: number | null = null;
+  let kbdOpen = false;
+
+  const scheduleMovieSearch = (raw: string, immediate: boolean) => {
+    searchQuery = raw.trim();
+    searchClear.style.display = raw.length > 0 ? 'inline-flex' : 'none';
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    if (immediate) {
+      void loadMovies(1, false);
+    } else {
+      searchDebounce = window.setTimeout(() => void loadMovies(1, false), 260);
+    }
+  };
+
+  kbdSlot.appendChild(createOnScreenKeyboard({
+    groupId: 'movie-search-kbd',
+    input: searchInput,
+    onChange: (val) => scheduleMovieSearch(val, false),
+    onSubmit: (val) => scheduleMovieSearch(val, true),
+    submitLabel: 'Search',
+  }));
+  searchRow.appendChild(kbdSlot);
+
+  const setKbdOpen = (open: boolean) => {
+    kbdOpen = open;
+    kbdSlot.style.display = open ? 'block' : 'none';
+    kbdToggle.classList.toggle('active', open);
+  };
+
+  kbdToggle.addEventListener('click', () => setKbdOpen(!kbdOpen));
+  searchInput.addEventListener('focus', () => setKbdOpen(true));
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    scheduleMovieSearch('', true);
+  });
+  searchInput.addEventListener('input', () => scheduleMovieSearch(searchInput.value, false));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') scheduleMovieSearch(searchInput.value, true);
+  });
+  wrap.appendChild(searchRow);
 
   // Filter Menu (All, Trending, Popular + Dynamic TMDB Genres)
   const toolbar = document.createElement('div');
@@ -144,7 +205,13 @@ export function renderMoviesView(
       let nextTotalPages = 1;
       let offline = false;
 
-      if (activeMovieFilter === 'all') {
+      if (searchQuery.length >= 2) {
+        const res = await Backend.searchMedia(searchQuery);
+        if (seq !== moviesRequestSeq || !document.contains(grid)) return;
+        items = (res.items || []).filter((m) => m.mediaType === 'movie');
+        nextTotalPages = 1;
+        offline = res.offline;
+      } else if (activeMovieFilter === 'all') {
         if (!append) {
           const [trRes, popRes] = await Promise.allSettled([
             Backend.getTrendingMovies(),
@@ -195,20 +262,31 @@ export function renderMoviesView(
       totalPages = nextTotalPages;
 
       if (seenIds.size === 0) {
-        renderEmptyLibraryState(
-          grid,
-          'No movies cached yet',
-          'Configure your TMDB proxy in Settings → Content Discovery and refresh to load your movies library.'
-        );
-        if (countEl) countEl.textContent = offline ? 'Offline • 0 Cached' : '0 Movies';
+        if (searchQuery.length >= 2) {
+          renderEmptyLibraryState(
+            grid,
+            `No movies found for "${searchQuery}"`,
+            'Try another movie title or press Clear to browse the library.'
+          );
+          if (countEl) countEl.textContent = offline ? 'Offline • 0 Results' : '0 Results';
+        } else {
+          renderEmptyLibraryState(
+            grid,
+            'No movies cached yet',
+            'Configure your TMDB proxy in Settings → Content Discovery and refresh to load your movies library.'
+          );
+          if (countEl) countEl.textContent = offline ? 'Offline • 0 Cached' : '0 Movies';
+        }
         renderLoadMore(false);
         return;
       }
 
       if (countEl) {
-        countEl.textContent = `${seenIds.size} Movies${offline ? ' • Offline Cache' : ''}`;
+        countEl.textContent = searchQuery.length >= 2
+          ? `${seenIds.size} Result${seenIds.size === 1 ? '' : 's'} for "${searchQuery}"${offline ? ' • Offline Cache' : ''}`
+          : `${seenIds.size} Movies${offline ? ' • Offline Cache' : ''}`;
       }
-      renderLoadMore(activeMovieFilter !== 'trending' && currentPage < totalPages);
+      renderLoadMore(searchQuery.length < 2 && activeMovieFilter !== 'trending' && currentPage < totalPages);
     } catch {
       if (seq !== moviesRequestSeq || !document.contains(grid)) return;
       if (!append && seenIds.size === 0) {
@@ -247,6 +325,66 @@ export function renderShowsView(container: HTMLElement): void {
     <span class="row-subtitle" id="shows-library-count">Loading library...</span>
   `;
   wrap.appendChild(header);
+
+  // Inline Search Bar + Collapsible Remote On-Screen Keyboard
+  const searchRow = document.createElement('div');
+  searchRow.className = 'library-search-row';
+  searchRow.innerHTML = `
+    <div class="search-bar-wrap glass-card library-search-bar" data-focus-group="show-search" data-focus-axis="horizontal">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="shows-search-input" class="search-input" type="text" placeholder="Search TV shows..." data-focusable="true" data-focus-subtle="true" />
+      <button type="button" class="filter-chip" id="shows-kbd-toggle" data-focusable="true" data-focus-subtle="true">⌨ Keyboard</button>
+      <button type="button" class="filter-chip" id="shows-search-clear" data-focusable="true" data-focus-subtle="true" style="display:none;">Clear</button>
+    </div>
+  `;
+  const searchInput = searchRow.querySelector<HTMLInputElement>('#shows-search-input')!;
+  const kbdToggle = searchRow.querySelector<HTMLButtonElement>('#shows-kbd-toggle')!;
+  const searchClear = searchRow.querySelector<HTMLButtonElement>('#shows-search-clear')!;
+
+  const kbdSlot = document.createElement('div');
+  kbdSlot.className = 'library-kbd-slot';
+  kbdSlot.style.display = 'none';
+  let searchQuery = '';
+  let searchDebounce: number | null = null;
+  let kbdOpen = false;
+
+  const scheduleShowSearch = (raw: string, immediate: boolean) => {
+    searchQuery = raw.trim();
+    searchClear.style.display = raw.length > 0 ? 'inline-flex' : 'none';
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    if (immediate) {
+      void loadShows(1, false);
+    } else {
+      searchDebounce = window.setTimeout(() => void loadShows(1, false), 260);
+    }
+  };
+
+  kbdSlot.appendChild(createOnScreenKeyboard({
+    groupId: 'show-search-kbd',
+    input: searchInput,
+    onChange: (val) => scheduleShowSearch(val, false),
+    onSubmit: (val) => scheduleShowSearch(val, true),
+    submitLabel: 'Search',
+  }));
+  searchRow.appendChild(kbdSlot);
+
+  const setKbdOpen = (open: boolean) => {
+    kbdOpen = open;
+    kbdSlot.style.display = open ? 'block' : 'none';
+    kbdToggle.classList.toggle('active', open);
+  };
+
+  kbdToggle.addEventListener('click', () => setKbdOpen(!kbdOpen));
+  searchInput.addEventListener('focus', () => setKbdOpen(true));
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    scheduleShowSearch('', true);
+  });
+  searchInput.addEventListener('input', () => scheduleShowSearch(searchInput.value, false));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') scheduleShowSearch(searchInput.value, true);
+  });
+  wrap.appendChild(searchRow);
 
   // Filter Menu
   const toolbar = document.createElement('div');
@@ -351,7 +489,13 @@ export function renderShowsView(container: HTMLElement): void {
       let nextTotalPages = 1;
       let offline = false;
 
-      if (activeShowFilter === 'all') {
+      if (searchQuery.length >= 2) {
+        const res = await Backend.searchMedia(searchQuery);
+        if (seq !== showsRequestSeq || !document.contains(grid)) return;
+        items = (res.items || []).filter((m) => m.mediaType === 'tv');
+        nextTotalPages = 1;
+        offline = res.offline;
+      } else if (activeShowFilter === 'all') {
         if (!append) {
           const [trRes, popRes] = await Promise.allSettled([
             Backend.getTrendingTVShows(),
@@ -402,20 +546,31 @@ export function renderShowsView(container: HTMLElement): void {
       totalPages = nextTotalPages;
 
       if (seenIds.size === 0) {
-        renderEmptyLibraryState(
-          grid,
-          'No TV shows cached yet',
-          'Configure your TMDB proxy in Settings → Content Discovery and refresh to load your TV series library.'
-        );
-        if (countEl) countEl.textContent = offline ? 'Offline • 0 Cached' : '0 Series';
+        if (searchQuery.length >= 2) {
+          renderEmptyLibraryState(
+            grid,
+            `No TV shows found for "${searchQuery}"`,
+            'Try another series title or press Clear to browse the library.'
+          );
+          if (countEl) countEl.textContent = offline ? 'Offline • 0 Results' : '0 Results';
+        } else {
+          renderEmptyLibraryState(
+            grid,
+            'No TV shows cached yet',
+            'Configure your TMDB proxy in Settings → Content Discovery and refresh to load your TV series library.'
+          );
+          if (countEl) countEl.textContent = offline ? 'Offline • 0 Cached' : '0 Series';
+        }
         renderLoadMore(false);
         return;
       }
 
       if (countEl) {
-        countEl.textContent = `${seenIds.size} Series${offline ? ' • Offline Cache' : ''}`;
+        countEl.textContent = searchQuery.length >= 2
+          ? `${seenIds.size} Result${seenIds.size === 1 ? '' : 's'} for "${searchQuery}"${offline ? ' • Offline Cache' : ''}`
+          : `${seenIds.size} Series${offline ? ' • Offline Cache' : ''}`;
       }
-      renderLoadMore(activeShowFilter !== 'trending' && currentPage < totalPages);
+      renderLoadMore(searchQuery.length < 2 && activeShowFilter !== 'trending' && currentPage < totalPages);
     } catch {
       if (seq !== showsRequestSeq || !document.contains(grid)) return;
       if (!append && seenIds.size === 0) {

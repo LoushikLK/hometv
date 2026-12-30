@@ -4,11 +4,16 @@ import { createCinematicBackdrop, type ArtworkScene } from '../services/artwork'
 import { nav, type NavAction } from '../services/navigation';
 import { Backend } from '../services/backend';
 import {
+  BINGE_SERVERS,
+  BINGE_SUBTITLE_LANGS,
   buildBingeEmbedUrl,
   getBingeOrigin,
+  getBingeServerById,
+  getBingeServerByName,
   getBingeSettings,
   parseBingePostMessage,
   saveStreamProgress,
+  sendBingeCommand,
 } from '../services/binge';
 import { showToast } from './toast';
 import { openDialog } from './dialog';
@@ -45,6 +50,7 @@ let activeMediaKeyHandler: ((action: NavAction) => void) | null = null;
 let activeProgressSave: (() => void) | null = null;
 let activeMessageListener: ((ev: MessageEvent) => void) | null = null;
 let activeDrawerCloser: (() => boolean) | null = null;
+let activeCleanup: (() => void) | null = null;
 let activeHls: Hls | null = null;
 
 function destroyActiveHls(): void {
@@ -90,6 +96,9 @@ export function closePlayer(): void {
   activeProgressSave = null;
   activeMediaKeyHandler = null;
   activeDrawerCloser = null;
+  activeCleanup?.();
+  activeCleanup = null;
+  nav.setActionInterceptor(null);
   if (activeMessageListener) {
     window.removeEventListener('message', activeMessageListener);
     activeMessageListener = null;
@@ -601,9 +610,9 @@ export interface EmbedPlayerOptions {
 }
 
 /**
- * Opens a clean, full-bleed embedded BingeAPI player inside HomeTV's universal
- * `#player-layer` overlay. Relies on the iframe's built-in server switcher and controls
- * with autoplay enabled so playback starts in one click.
+ * Opens a full-bleed embedded BingeAPI player inside HomeTV's universal
+ * `#player-layer` overlay with a remote-navigable Smart TV HUD powered by
+ * BingeAPI's official `postMessage` command & event API.
  */
 export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   const el = layer();
@@ -620,10 +629,15 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   let currentSeason = opts.mediaType === 'tv' ? Math.max(1, opts.season ?? 1) : 1;
   let currentEpisode = opts.mediaType === 'tv' ? Math.max(1, opts.episode ?? 1) : 1;
   const totalSeasons = Math.max(1, opts.totalSeasons ?? currentSeason);
-  const selectedServerId: number | null = opts.initialServerId !== undefined ? opts.initialServerId : settings.defaultServerId;
+  let selectedServerId: number | null = opts.initialServerId !== undefined ? opts.initialServerId : settings.defaultServerId;
+  let activeServerName = getBingeServerById(selectedServerId)?.label ?? 'Auto';
+  let currentSubLang = settings.subtitleLang;
+  let isPlaying = settings.autoplay;
+  let isMuted = false;
   let lastPositionSec = 0;
   let lastDurationSec = 0;
-  let episodesDrawerOpen = false;
+  let pendingSeekSec = 0;
+  let openDrawer: 'none' | 'episodes' | 'subs' | 'servers' = 'none';
   let loadTimeoutId: number | null = null;
 
   const fallbackArt = createCinematicBackdrop(
@@ -634,11 +648,20 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   );
   const bgSrc = opts.backdropUrl || fallbackArt;
 
+  const getSubLabel = (code: string): string =>
+    BINGE_SUBTITLE_LANGS.find((l) => l.code === code)?.label ?? (code ? code.toUpperCase() : 'Off');
+
   const getSubtitleText = (): string => {
+    const parts: string[] = [];
     if (opts.mediaType === 'tv') {
-      return `S${currentSeason} • E${currentEpisode}`;
+      parts.push(`S${currentSeason} • E${currentEpisode}`);
+    } else if (opts.subtitle) {
+      parts.push(opts.subtitle);
     }
-    return opts.subtitle || '';
+    if (activeServerName) {
+      parts.push(activeServerName);
+    }
+    return parts.join(' • ');
   };
 
   el.innerHTML = `
@@ -655,6 +678,7 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
       <iframe
         id="embed-stream-iframe"
         class="player-embed-frame"
+        tabindex="-1"
         allow="autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope"
         allowfullscreen
         referrerpolicy="origin"
@@ -679,11 +703,81 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
             </button>
           </div>
         </div>
+
+        <div class="player-hud-bottom player-hud-embed-bottom">
+          <div class="player-timeline">
+            <span class="player-time" id="embed-time-cur">${formatSec(lastPositionSec)}</span>
+            <div class="player-bar" id="embed-bar-track" style="cursor:pointer;">
+              <div class="player-bar-fill" id="embed-bar-fill" style="width:0%"></div>
+            </div>
+            <span class="player-time" id="embed-time-dur">${lastDurationSec > 0 ? formatSec(lastDurationSec) : '--:--'}</span>
+          </div>
+
+          <div class="player-controls" data-focus-group="embed-hud-controls" data-focus-axis="horizontal">
+            <button type="button" class="player-ctrl-btn" data-embed-btn="rewind" data-focusable="true" title="-15s">-15s</button>
+            <button type="button" class="player-ctrl-btn is-primary" data-embed-btn="playpause" data-focusable="true" id="embed-pp-btn">
+              ${isPlaying ? 'Pause' : 'Play'}
+            </button>
+            <button type="button" class="player-ctrl-btn" data-embed-btn="forward" data-focusable="true" title="+30s">+30s</button>
+            <button type="button" class="player-ctrl-pill" data-embed-btn="mute" data-focusable="true" id="embed-mute-btn">
+              Mute: Off
+            </button>
+            <button type="button" class="player-ctrl-pill" data-embed-btn="subs" data-focusable="true" id="embed-sub-btn">
+              Sub: ${escapeHtml(getSubLabel(currentSubLang))}
+            </button>
+            <button type="button" class="player-ctrl-pill" data-embed-btn="servers" data-focusable="true" id="embed-server-btn">
+              Server: ${escapeHtml(activeServerName)}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-drawer glass-surface-strong" id="embed-subs-drawer" aria-hidden="true">
+        <div class="player-drawer-header" data-focus-group="embed-subs-header" data-focus-axis="horizontal">
+          <h3>Subtitles</h3>
+          <button type="button" class="btn-secondary glass-pill" data-embed-btn="close-drawer" data-focusable="true">Done</button>
+        </div>
+        <div class="player-choice-grid" id="embed-sub-grid" data-focus-group="embed-sub-grid" data-focus-axis="horizontal">
+          ${BINGE_SUBTITLE_LANGS.map((l) => `
+            <button
+              type="button"
+              class="filter-chip player-choice-chip ${currentSubLang === l.code ? 'active' : ''}"
+              data-sub-code="${escapeHtml(l.code)}"
+              data-focusable="true"
+              data-focus-subtle="true"
+            >${escapeHtml(l.label)}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="player-drawer glass-surface-strong" id="embed-servers-drawer" aria-hidden="true">
+        <div class="player-drawer-header" data-focus-group="embed-servers-header" data-focus-axis="horizontal">
+          <h3>Servers</h3>
+          <button type="button" class="btn-secondary glass-pill" data-embed-btn="close-drawer" data-focusable="true">Done</button>
+        </div>
+        <div class="player-choice-grid" id="embed-server-grid" data-focus-group="embed-server-grid" data-focus-axis="horizontal">
+          <button
+            type="button"
+            class="filter-chip player-choice-chip ${selectedServerId === null ? 'active' : ''}"
+            data-server-id=""
+            data-focusable="true"
+            data-focus-subtle="true"
+          >Auto Failover (All 14)</button>
+          ${BINGE_SERVERS.map((s) => `
+            <button
+              type="button"
+              class="filter-chip player-choice-chip ${selectedServerId === s.id ? 'active' : ''}"
+              data-server-id="${s.id}"
+              data-focusable="true"
+              data-focus-subtle="true"
+            >${escapeHtml(s.label)} <span class="player-chip-meta">${escapeHtml(s.quality)}</span></button>
+          `).join('')}
+        </div>
       </div>
 
       ${opts.mediaType === 'tv' ? `
         <div class="player-drawer glass-surface-strong" id="embed-episodes-drawer" aria-hidden="true">
-          <div class="player-drawer-header">
+          <div class="player-drawer-header" data-focus-group="embed-drawer-header" data-focus-axis="horizontal">
             <h3>Episodes</h3>
             <button type="button" class="btn-secondary glass-pill" data-embed-btn="close-drawer" data-focusable="true">Done</button>
           </div>
@@ -706,7 +800,7 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
               </div>
             </div>
             <div class="player-ep-quick-grid" id="embed-ep-quick-grid" data-focus-group="embed-ep-quick" data-focus-axis="horizontal"></div>
-            <div class="player-ep-footer">
+            <div class="player-ep-footer" data-focus-group="embed-ep-footer" data-focus-axis="horizontal">
               <button type="button" class="btn-primary" data-ep-action="apply" data-focusable="true">Play Episode</button>
             </div>
           </div>
@@ -722,13 +816,54 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   const loadingLayer = el.querySelector<HTMLElement>('#embed-loading-layer');
   const hud = el.querySelector<HTMLElement>('#embed-player-hud');
   const subtitleEl = el.querySelector<HTMLElement>('#embed-subtitle');
+  const ppBtn = el.querySelector<HTMLButtonElement>('#embed-pp-btn');
+  const muteBtn = el.querySelector<HTMLButtonElement>('#embed-mute-btn');
+  const subBtn = el.querySelector<HTMLButtonElement>('#embed-sub-btn');
+  const serverBtn = el.querySelector<HTMLButtonElement>('#embed-server-btn');
+  const curEl = el.querySelector<HTMLElement>('#embed-time-cur');
+  const durEl = el.querySelector<HTMLElement>('#embed-time-dur');
+  const fillEl = el.querySelector<HTMLElement>('#embed-bar-fill');
+  const barTrack = el.querySelector<HTMLElement>('#embed-bar-track');
   const episodesDrawer = el.querySelector<HTMLElement>('#embed-episodes-drawer');
+  const subsDrawer = el.querySelector<HTMLElement>('#embed-subs-drawer');
+  const serversDrawer = el.querySelector<HTMLElement>('#embed-servers-drawer');
 
   const updateMetaUI = () => {
     if (subtitleEl) {
       const sub = getSubtitleText();
       subtitleEl.textContent = sub;
       subtitleEl.style.display = sub ? 'block' : 'none';
+    }
+    if (ppBtn) ppBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    if (muteBtn) muteBtn.textContent = `Mute: ${isMuted ? 'On' : 'Off'}`;
+    if (subBtn) subBtn.textContent = `Sub: ${getSubLabel(currentSubLang)}`;
+    if (serverBtn) serverBtn.textContent = `Server: ${activeServerName}`;
+  };
+
+  const syncProgressUI = () => {
+    if (curEl) curEl.textContent = formatSec(lastPositionSec);
+    if (durEl) durEl.textContent = lastDurationSec > 0 ? formatSec(lastDurationSec) : '--:--';
+    if (fillEl) {
+      const pct = lastDurationSec > 0 ? Math.min(100, Math.max(0, (lastPositionSec / lastDurationSec) * 100)) : 0;
+      fillEl.style.width = `${pct}%`;
+    }
+  };
+
+  const syncSubChips = () => {
+    const chips = subsDrawer?.querySelectorAll<HTMLButtonElement>('button[data-sub-code]');
+    if (!chips) return;
+    for (const chip of chips) {
+      chip.classList.toggle('active', (chip.dataset.subCode ?? '') === currentSubLang);
+    }
+  };
+
+  const syncServerChips = () => {
+    const chips = serversDrawer?.querySelectorAll<HTMLButtonElement>('button[data-server-id]');
+    if (!chips) return;
+    for (const chip of chips) {
+      const raw = chip.dataset.serverId ?? '';
+      const id = raw === '' ? null : Number(raw);
+      chip.classList.toggle('active', id === selectedServerId);
     }
   };
 
@@ -745,22 +880,62 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   };
   activeProgressSave = persistProgress;
 
+  let hudHidden = false;
+
   const showHud = (pin = false) => {
+    hudHidden = false;
     hud?.classList.remove('is-hidden');
     if (hideHudTimer !== null) {
       window.clearTimeout(hideHudTimer);
       hideHudTimer = null;
     }
-    if (!pin && !episodesDrawerOpen) {
+    if (!pin && openDrawer === 'none') {
       hideHudTimer = window.setTimeout(() => {
-        if (!episodesDrawerOpen) hud?.classList.add('is-hidden');
-      }, 3500);
+        if (openDrawer === 'none') {
+          hudHidden = true;
+          hud?.classList.add('is-hidden');
+        }
+      }, 4500);
     }
   };
 
-  const loadStream = () => {
-    if (!iframe) return;
+  const sendCmd = (command: Parameters<typeof sendBingeCommand>[1], value?: number) => {
+    sendBingeCommand(iframe, command, value, '*');
+  };
+
+  const handleTogglePlay = () => {
+    isPlaying = !isPlaying;
+    sendCmd(isPlaying ? 'play' : 'pause');
     updateMetaUI();
+    showHud();
+  };
+
+  const handleSeekBy = (delta: number) => {
+    const target = lastDurationSec > 0
+      ? Math.min(lastDurationSec, Math.max(0, lastPositionSec + delta))
+      : Math.max(0, lastPositionSec + delta);
+    lastPositionSec = target;
+    sendCmd('seek', Math.round(target));
+    syncProgressUI();
+    showHud();
+  };
+
+  const handleToggleMute = () => {
+    isMuted = !isMuted;
+    sendCmd(isMuted ? 'mute' : 'unmute');
+    updateMetaUI();
+    showHud();
+  };
+
+  const loadStream = (preservePosition = false) => {
+    if (!iframe) return;
+    pendingSeekSec = preservePosition && lastPositionSec > 5 ? Math.round(lastPositionSec) : 0;
+    if (!preservePosition) {
+      lastPositionSec = 0;
+      lastDurationSec = 0;
+    }
+    updateMetaUI();
+    syncProgressUI();
     loadingLayer?.classList.remove('is-hidden');
 
     const url = buildBingeEmbedUrl({
@@ -769,6 +944,7 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
       season: opts.mediaType === 'tv' ? currentSeason : undefined,
       episode: opts.mediaType === 'tv' ? currentEpisode : undefined,
       serverId: selectedServerId,
+      subtitleLang: currentSubLang,
       autoplay: true,
     });
 
@@ -778,6 +954,8 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
     }, 5000);
 
     iframe.src = url;
+    isPlaying = true;
+    updateMetaUI();
     persistProgress();
     showHud();
   };
@@ -788,11 +966,31 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
       loadTimeoutId = null;
     }
     loadingLayer?.classList.add('is-hidden');
-    iframe.focus();
+    // Keep remote/keyboard focus inside HomeTV's HUD so D-pad controls & Back always work.
+    nav.restoreFocus();
   });
 
   let draftSeason = currentSeason;
   let draftEpisode = currentEpisode;
+
+  const ensureEpisodeQuickGrid = () => {
+    const qGrid = el.querySelector<HTMLElement>('#embed-ep-quick-grid');
+    if (!qGrid || qGrid.childElementCount > 0) return;
+    for (let i = 1; i <= 12; i++) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `filter-chip ${draftEpisode === i ? 'active' : ''}`;
+      chip.dataset.epNum = String(i);
+      chip.setAttribute('data-focusable', 'true');
+      chip.setAttribute('data-focus-subtle', 'true');
+      chip.textContent = `E${i}`;
+      chip.addEventListener('click', () => {
+        draftEpisode = i;
+        syncEpisodePickerUI();
+      });
+      qGrid.appendChild(chip);
+    }
+  };
 
   const syncEpisodePickerUI = () => {
     const sVal = el.querySelector<HTMLElement>('#embed-season-val');
@@ -801,54 +999,95 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
     if (sVal) sVal.textContent = String(draftSeason);
     if (eVal) eVal.textContent = String(draftEpisode);
     if (qGrid) {
-      qGrid.innerHTML = '';
-      for (let i = 1; i <= 12; i++) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `filter-chip ${draftEpisode === i ? 'active' : ''}`;
-        chip.setAttribute('data-focusable', 'true');
-        chip.setAttribute('data-focus-subtle', 'true');
-        chip.textContent = `E${i}`;
-        chip.addEventListener('click', () => {
-          draftEpisode = i;
-          syncEpisodePickerUI();
-        });
-        qGrid.appendChild(chip);
+      ensureEpisodeQuickGrid();
+      const chips = qGrid.querySelectorAll<HTMLButtonElement>('button[data-ep-num]');
+      for (const chip of chips) {
+        chip.classList.toggle('active', Number(chip.dataset.epNum) === draftEpisode);
       }
     }
   };
 
   const closeDrawers = (): boolean => {
-    if (!episodesDrawerOpen) return false;
-    episodesDrawerOpen = false;
+    if (openDrawer === 'none') return false;
     episodesDrawer?.classList.remove('open');
     episodesDrawer?.setAttribute('aria-hidden', 'true');
+    subsDrawer?.classList.remove('open');
+    subsDrawer?.setAttribute('aria-hidden', 'true');
+    serversDrawer?.classList.remove('open');
+    serversDrawer?.setAttribute('aria-hidden', 'true');
+    openDrawer = 'none';
+    nav.popScope();
     showHud();
-    nav.focusSelector('#embed-episodes-btn', el);
     return true;
   };
   activeDrawerCloser = closeDrawers;
 
+  activeCleanup = () => {
+    if (loadTimeoutId !== null) {
+      window.clearTimeout(loadTimeoutId);
+      loadTimeoutId = null;
+    }
+    if (openDrawer !== 'none') {
+      openDrawer = 'none';
+      nav.popScope();
+    }
+  };
+
   const openEpisodesDrawer = () => {
     if (!episodesDrawer) return;
-    if (episodesDrawerOpen) {
+    if (openDrawer === 'episodes') {
       closeDrawers();
       return;
     }
+    if (openDrawer !== 'none') closeDrawers();
     draftSeason = currentSeason;
     draftEpisode = currentEpisode;
     syncEpisodePickerUI();
-    episodesDrawerOpen = true;
+    openDrawer = 'episodes';
     episodesDrawer.classList.add('open');
     episodesDrawer.setAttribute('aria-hidden', 'false');
     showHud(true);
-    nav.focusSelector('[data-ep-action="apply"]', episodesDrawer);
+    nav.pushScope(episodesDrawer, '[data-ep-action="apply"]');
   };
 
-  // Listen to BingeAPI iframe postMessage events for progress & auto-dismiss loading
+  const openSubsDrawer = () => {
+    if (!subsDrawer) return;
+    if (openDrawer === 'subs') {
+      closeDrawers();
+      return;
+    }
+    if (openDrawer !== 'none') closeDrawers();
+    syncSubChips();
+    openDrawer = 'subs';
+    subsDrawer.classList.add('open');
+    subsDrawer.setAttribute('aria-hidden', 'false');
+    showHud(true);
+    nav.pushScope(subsDrawer, `button[data-sub-code="${CSS.escape(currentSubLang)}"]`);
+  };
+
+  const openServersDrawer = () => {
+    if (!serversDrawer) return;
+    if (openDrawer === 'servers') {
+      closeDrawers();
+      return;
+    }
+    if (openDrawer !== 'none') closeDrawers();
+    syncServerChips();
+    openDrawer = 'servers';
+    serversDrawer.classList.add('open');
+    serversDrawer.setAttribute('aria-hidden', 'false');
+    showHud(true);
+    const activeSelector = selectedServerId === null
+      ? 'button[data-server-id=""]'
+      : `button[data-server-id="${selectedServerId}"]`;
+    nav.pushScope(serversDrawer, activeSelector);
+  };
+
+  // Listen to BingeAPI iframe postMessage events for live playback state, progress & server changes
   activeMessageListener = (ev: MessageEvent) => {
     if (!playerActive) return;
-    if (expectedOrigin && ev.origin && ev.origin !== expectedOrigin) {
+    const fromIframe = Boolean(iframe?.contentWindow && ev.source === iframe.contentWindow);
+    if (!fromIframe && expectedOrigin && ev.origin && ev.origin !== expectedOrigin) {
       return;
     }
     const parsed = parseBingePostMessage(ev.data);
@@ -864,19 +1103,44 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
     switch (parsed.type) {
       case 'ready':
       case 'play':
+        isPlaying = true;
         if (loadTimeoutId !== null) {
           window.clearTimeout(loadTimeoutId);
           loadTimeoutId = null;
         }
         loadingLayer?.classList.add('is-hidden');
+        if (pendingSeekSec > 5) {
+          const seekTo = pendingSeekSec;
+          pendingSeekSec = 0;
+          sendCmd('seek', seekTo);
+        }
+        updateMetaUI();
+        syncProgressUI();
         break;
       case 'pause':
-      case 'timeupdate':
-        if (lastPositionSec > 10) {
-          persistProgress();
-        }
+        isPlaying = false;
+        updateMetaUI();
+        syncProgressUI();
+        if (lastPositionSec > 10) persistProgress();
         break;
+      case 'timeupdate':
+        syncProgressUI();
+        if (lastPositionSec > 10) persistProgress();
+        break;
+      case 'server': {
+        const matched = (parsed.serverId !== undefined ? getBingeServerById(parsed.serverId) : null)
+          ?? (parsed.serverName ? getBingeServerByName(parsed.serverName) : null);
+        if (matched) {
+          activeServerName = matched.label;
+        } else if (parsed.serverName) {
+          activeServerName = parsed.serverName;
+        }
+        updateMetaUI();
+        break;
+      }
       case 'ended':
+        isPlaying = false;
+        updateMetaUI();
         persistProgress();
         if (opts.mediaType === 'tv') {
           showToast(`Finished S${currentSeason} E${currentEpisode}`);
@@ -887,17 +1151,9 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
   };
   window.addEventListener('message', activeMessageListener);
 
-  // Wire HUD interactions
-  el.addEventListener('pointermove', () => showHud());
-  el.addEventListener('keydown', () => showHud());
-
-  el.querySelector('[data-embed-btn="close"]')?.addEventListener('click', () => {
-    closePlayer();
-    opts.onClose?.();
-  });
-  el.querySelector('[data-embed-btn="episodes"]')?.addEventListener('click', openEpisodesDrawer);
-  el.querySelector('[data-embed-btn="close-drawer"]')?.addEventListener('click', closeDrawers);
-  el.querySelector('[data-embed-btn="prev-ep"]')?.addEventListener('click', () => {
+  // Wire HUD interactions & remote wake-up
+  const handlePrevEpisode = () => {
+    if (opts.mediaType !== 'tv') return;
     if (currentEpisode > 1) {
       currentEpisode -= 1;
     } else if (currentSeason > 1) {
@@ -906,13 +1162,110 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
     } else {
       return;
     }
-    lastPositionSec = 0;
-    loadStream();
-  });
-  el.querySelector('[data-embed-btn="next-ep"]')?.addEventListener('click', () => {
+    loadStream(false);
+  };
+
+  const handleNextEpisode = () => {
+    if (opts.mediaType !== 'tv') return;
     currentEpisode += 1;
-    lastPositionSec = 0;
-    loadStream();
+    loadStream(false);
+  };
+
+  activeMediaKeyHandler = (action: NavAction) => {
+    showHud();
+    switch (action) {
+      case 'playPause':
+        handleTogglePlay();
+        break;
+      case 'rewind':
+        handleSeekBy(-15);
+        break;
+      case 'fastForward':
+        handleSeekBy(30);
+        break;
+      case 'prevTrack':
+        handlePrevEpisode();
+        break;
+      case 'nextTrack':
+        handleNextEpisode();
+        break;
+    }
+  };
+
+  nav.setActionInterceptor((action: NavAction) => {
+    if (action === 'back' || action === 'home' || action === 'volumeUp' || action === 'volumeDown' || action === 'volumeMute') {
+      return false;
+    }
+    if (action === 'selectToggle') {
+      handleTogglePlay();
+      return true;
+    }
+    if (action === 'playPause' || action === 'rewind' || action === 'fastForward' || action === 'prevTrack' || action === 'nextTrack') {
+      showHud();
+      return false;
+    }
+    if (hudHidden && openDrawer === 'none') {
+      showHud();
+      nav.restoreFocus();
+      return true;
+    }
+    showHud();
+    return false;
+  });
+
+  barTrack?.addEventListener('click', (e) => {
+    if (lastDurationSec <= 0) return;
+    const rect = barTrack.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const target = ratio * lastDurationSec;
+    lastPositionSec = target;
+    sendCmd('seek', Math.round(target));
+    syncProgressUI();
+    showHud();
+  });
+
+  el.addEventListener('pointermove', () => showHud());
+  el.addEventListener('focusin', () => showHud());
+
+  el.querySelector('[data-embed-btn="close"]')?.addEventListener('click', () => {
+    closePlayer();
+    opts.onClose?.();
+  });
+  ppBtn?.addEventListener('click', handleTogglePlay);
+  el.querySelector('[data-embed-btn="rewind"]')?.addEventListener('click', () => handleSeekBy(-15));
+  el.querySelector('[data-embed-btn="forward"]')?.addEventListener('click', () => handleSeekBy(30));
+  muteBtn?.addEventListener('click', handleToggleMute);
+  el.querySelector('[data-embed-btn="subs"]')?.addEventListener('click', openSubsDrawer);
+  el.querySelector('[data-embed-btn="servers"]')?.addEventListener('click', openServersDrawer);
+  el.querySelector('[data-embed-btn="episodes"]')?.addEventListener('click', openEpisodesDrawer);
+  el.querySelectorAll('[data-embed-btn="close-drawer"]').forEach((btn) => {
+    btn.addEventListener('click', closeDrawers);
+  });
+  el.querySelector('[data-embed-btn="prev-ep"]')?.addEventListener('click', handlePrevEpisode);
+  el.querySelector('[data-embed-btn="next-ep"]')?.addEventListener('click', handleNextEpisode);
+
+  subsDrawer?.querySelectorAll<HTMLButtonElement>('button[data-sub-code]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      currentSubLang = chip.dataset.subCode ?? '';
+      syncSubChips();
+      updateMetaUI();
+      closeDrawers();
+      showToast(`Subtitles: ${getSubLabel(currentSubLang)}`);
+      loadStream(true);
+    });
+  });
+
+  serversDrawer?.querySelectorAll<HTMLButtonElement>('button[data-server-id]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const raw = chip.dataset.serverId ?? '';
+      selectedServerId = raw === '' ? null : Number(raw);
+      activeServerName = getBingeServerById(selectedServerId)?.label ?? 'Auto';
+      syncServerChips();
+      updateMetaUI();
+      closeDrawers();
+      showToast(`Server: ${activeServerName}`);
+      loadStream(true);
+    });
   });
 
   if (episodesDrawer) {
@@ -937,14 +1290,13 @@ export function openEmbedPlayer(opts: EmbedPlayerOptions): void {
     episodesDrawer.querySelector('[data-ep-action="apply"]')?.addEventListener('click', () => {
       currentSeason = draftSeason;
       currentEpisode = draftEpisode;
-      lastPositionSec = 0;
       closeDrawers();
-      loadStream();
+      loadStream(false);
     });
   }
 
-  nav.pushScope(el, '#embed-close-btn');
-  loadStream();
+  nav.pushScope(el, '#embed-pp-btn');
+  loadStream(false);
 }
 
 function formatSec(sec: number): string {

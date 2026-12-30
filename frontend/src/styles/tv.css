@@ -335,6 +335,40 @@
   margin-top: 8px;
 }
 
+/* Home Screen Favorite Live Channels Rail */
+.home-fav-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-fav-all-btn {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--accent-secondary);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(33, 200, 168, 0.12);
+  border: 1px solid rgba(33, 200, 168, 0.28);
+  transition: background var(--dur-focus) var(--ease-liquid), border-color var(--dur-focus) var(--ease-liquid);
+}
+
+.home-fav-all-btn:hover,
+.home-fav-all-btn.focused,
+.home-fav-all-btn:focus-visible {
+  background: rgba(33, 200, 168, 0.24);
+  border-color: rgba(33, 200, 168, 0.6);
+  color: #FFFFFF;
+}
+
+.home-fav-track {
+  gap: 14px;
+}
+
+.home-fav-card {
+  flex: 0 0 clamp(232px, 18.5vw, 286px);
+}
+
 @media (max-width: 960px) {
   .tv-hero {
     flex-direction: column;

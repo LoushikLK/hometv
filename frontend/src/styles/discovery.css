@@ -340,15 +340,56 @@
 
 .player-hud-embed {
   z-index: 4;
-  justify-content: flex-start;
+  justify-content: space-between;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.42) 55%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 11, 0.86) 0%,
+    rgba(5, 7, 11, 0.25) 18%,
+    transparent 34%,
+    transparent 64%,
+    rgba(5, 7, 11, 0.36) 80%,
+    rgba(5, 7, 11, 0.92) 100%
+  );
   padding: clamp(18px, 2.5vh, 30px) clamp(20px, 3vw, 44px);
   transition: opacity 240ms ease;
 }
 
 .player-hud-embed.is-hidden {
   opacity: 0;
+}
+
+.player-hud-embed.is-hidden .player-hud-embed-top,
+.player-hud-embed.is-hidden .player-embed-actions,
+.player-hud-embed.is-hidden .player-hud-embed-bottom {
+  pointer-events: none;
+}
+
+.player-hud-embed-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.player-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.player-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-chip-meta {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.72;
+  letter-spacing: 0.04em;
 }
 
 .player-hud-embed-top {

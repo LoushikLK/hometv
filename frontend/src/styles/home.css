@@ -939,6 +939,122 @@
   color: var(--text-secondary);
 }
 
+/* Remote-First On-Screen TV Keyboard & Two-Column Search Layout */
+.search-tv-layout {
+  display: grid;
+  grid-template-columns: minmax(310px, 380px) 1fr;
+  gap: clamp(20px, 2.4vw, 34px);
+  align-items: start;
+  padding-bottom: 44px;
+}
+
+.search-tv-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 12px;
+}
+
+.search-tv-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.search-scope-tabs {
+  align-items: center;
+}
+
+.search-recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-kbd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+}
+
+.tv-kbd-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.tv-kbd-actions {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1.1fr;
+  gap: 8px;
+}
+
+.tv-kbd-key {
+  height: 46px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: transform 140ms var(--ease-liquid), background 140ms var(--ease-liquid), border-color 140ms var(--ease-liquid);
+}
+
+.tv-kbd-key:hover,
+.tv-kbd-key.focused,
+.tv-kbd-key:focus-visible {
+  background: rgba(108, 140, 255, 0.28);
+  border-color: rgba(108, 140, 255, 0.72);
+  color: #FFFFFF;
+  transform: scale(1.06);
+  z-index: 2;
+}
+
+.tv-kbd-action {
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.tv-kbd-submit {
+  background: rgba(33, 200, 168, 0.22);
+  border-color: rgba(33, 200, 168, 0.45);
+  color: #B6FFF0;
+}
+
+.tv-kbd-submit:hover,
+.tv-kbd-submit.focused,
+.tv-kbd-submit:focus-visible {
+  background: rgba(33, 200, 168, 0.36);
+  border-color: rgba(33, 200, 168, 0.85);
+}
+
+/* Inline Library Search (Movies & TV Shows) */
+.library-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.library-search-bar {
+  max-width: 680px;
+}
+
+.library-kbd-slot {
+  max-width: 440px;
+}
+
 /* Empty Card & Remote Hints */
 .empty-row-card {
   width: 100%;
