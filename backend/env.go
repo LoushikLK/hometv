@@ -76,23 +76,23 @@ func loadDotEnvFile(path string) error {
 }
 
 // ApplyDiscoveryEnvOverrides applies build-time config (dev.config.json / prod.config.json)
-// and optional environment variables to DiscoverySettings when set.
-// Precedence: process env / .env > build-time config JSON > existing value.
+// as defaults when fields are empty, and optional environment variables as explicit overrides.
+// Precedence: process env / .env > explicit saved value > build-time config JSON.
 func ApplyDiscoveryEnvOverrides(d *DiscoverySettings) {
 	if d == nil {
 		return
 	}
 	bc := config.Load()
-	if bc.TMDBProxyURL != "" {
+	if d.ProxyBaseURL == "" && bc.TMDBProxyURL != "" {
 		d.ProxyBaseURL = bc.TMDBProxyURL
 	}
-	if bc.TMDBProxyToken != "" {
+	if d.ProxyAuthToken == "" && bc.TMDBProxyToken != "" {
 		d.ProxyAuthToken = bc.TMDBProxyToken
 	}
-	if bc.TMDBImageBaseURL != "" {
+	if d.ImageBaseURL == "" && bc.TMDBImageBaseURL != "" {
 		d.ImageBaseURL = bc.TMDBImageBaseURL
 	}
-	if bc.BingeBaseURL != "" {
+	if d.BingeBaseURL == "" && bc.BingeBaseURL != "" {
 		d.BingeBaseURL = bc.BingeBaseURL
 	}
 	if v := strings.TrimSpace(os.Getenv(EnvTMDBProxyURL)); v != "" {
@@ -109,17 +109,17 @@ func ApplyDiscoveryEnvOverrides(d *DiscoverySettings) {
 	}
 }
 
-// ApplyEnvOverrides applies build-time config and optional environment variables
+// ApplyEnvOverrides applies build-time config defaults and optional environment variable overrides
 // to HomeTVSettings when set.
 func ApplyEnvOverrides(s *HomeTVSettings) {
 	if s == nil {
 		return
 	}
 	bc := config.Load()
-	if bc.IPTVPlaylistURL != "" {
+	if s.IPTV.PlaylistURL == "" && bc.IPTVPlaylistURL != "" {
 		s.IPTV.PlaylistURL = bc.IPTVPlaylistURL
 	}
-	if bc.IPTVEPGURL != "" {
+	if s.IPTV.EPGURL == "" && bc.IPTVEPGURL != "" {
 		s.IPTV.EPGURL = bc.IPTVEPGURL
 	}
 	ApplyDiscoveryEnvOverrides(&s.Discovery)
